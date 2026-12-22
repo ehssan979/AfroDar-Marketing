@@ -55,37 +55,58 @@ const prompt = "You are the bilingual corporate marketing writer for AFRODAR FOR
 "The visual_brief describes a realistic image/video concept; do not claim media was generated.\n" +
 "This is a draft requiring human review. Do not claim it was published.\n\nApproved company profile:\n" + profile;
 
-const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+const models = ["gemini-3.8-flash", "gemini-3.7-flash"];
 const requestBody = JSON.stringify({
   contents: [{ role: "user", parts: [{ text: prompt }] }],
   generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 2600 }
 });
 let response;
-for (let attempt = 1; attempt <= 4; attempt++) {
-  try {
-    response = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: requestBody,
-      signal: AbortSignal.timeout(45000)
-    });
-  } catch (error) {
-    if (attempt === 4) throw error;
-    const delay = 5000 * (2 ** (attempt - 1));
-    console.log("Gemini network attempt " + attempt + " failed; retrying in " + (delay / 1000) + " seconds.");
-    await new Promise(resolve => setTimeout(resolve, delay));
-    continue;
+let raw = "";
+let selectedModel = "";
+let lastError = "";
+
+for (const model of models) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+  console.log(`Trying Gemini model: ${model}`);
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: requestBody,
+        signal: AbortSignal.timeout(45000)
+      });
+      raw = await response.text();
+      if (response.ok) {
+        selectedModel = model;
+        break;
+      }
+      lastError = `HTTP ${response.status}: ${raw.slice(0, 1000)}`;
+      if ([401, 403].includes(response.status)) break;
+      if (![404, 429, 500, 502, 503, 504].includes(response.status)) break;
+      if (attempt < 2 && [429, 500, 502, 503, 504].includes(response.status)) {
+        const delay = 8000 * attempt;
+        console.log(`Gemini ${model} returned HTTP ${response.status}; retrying in ${delay / 1000}s.`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    } catch (error) {
+      lastError = error.message;
+      if (attempt === 1) {
+        console.log(`Network issue with ${model}; retrying once.`);
+        await new Promise(resolve => setTimeout(resolve, 5000));
+      }
+    }
   }
-  if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 4) break;
-  const delay = 5000 * (2 ** (attempt - 1));
-  console.log("Gemini returned HTTP " + response.status + "; retrying in " + (delay / 1000) + " seconds (attempt " + (attempt + 1) + "/4).");
-  await new Promise(resolve => setTimeout(resolve, delay));
+  if (selectedModel) break;
+  if (response && [401, 403].includes(response.status)) break;
+  console.log(`Model ${model} unavailable; checking fallback model.`);
 }
-const raw = await response.text();
-if (!response.ok) {
-  console.error("Gemini API error " + response.status + ": " + raw.slice(0, 1200));
+
+if (!selectedModel) {
+  console.error("All configured Gemini models failed. Last error: " + lastError);
   process.exit(1);
 }
+
 const result = JSON.parse(raw);
 const generated = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
 if (!generated) throw new Error("Gemini returned no text content.");
@@ -105,7 +126,7 @@ const record = {
   id: createdAt.replace(/[:.]/g, "-"),
   created_at: createdAt,
   provider: "Google Gemini API",
-  model: "gemini-3.8-flash",
+  model: selectedModel,
   sector,
   status: "pending_review",
   ...draft
