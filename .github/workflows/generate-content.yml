@@ -1,4 +1,4 @@
-name: Prepare AFRODAR content prompt
+name: Generate AFRODAR marketing draft
 
 on:
   schedule:
@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  prepare-prompt:
+  generate-draft:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -22,16 +22,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Prepare a free Claude prompt
+      - name: Generate bilingual draft with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/generate-content.mjs
-      - name: Commit prepared prompt
+      - name: Commit generated draft
         run: |
-          if [ -n "$(git status --porcelain content/prompts)" ]; then
+          if [ -n "$(git status --porcelain content/drafts)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add content/prompts
-            git commit -m "Prepare AFRODAR content prompt"
+            git add content/drafts
+            git commit -m "Generate AFRODAR marketing draft"
             git push
           else
-            echo "No new prompt to commit."
+            echo "No new draft was generated."
           fi

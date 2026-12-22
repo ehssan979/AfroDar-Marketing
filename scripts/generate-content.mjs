@@ -1,88 +1,96 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const profilePath = "content/company-profile.md";
-const profile = await fs.readFile(profilePath, "utf8");
+const profile = await fs.readFile("content/company-profile.md", "utf8");
+const sectors = profile.split(/\r?\n/)
+  .filter(line => /^\s*\d+\.\s+/.test(line))
+  .map(line => line.replace(/^\s*\d+\.\s+/, "").trim());
 
-const sectorLines = profile.split(/\r?\n/)
-  .filter((line) => /^\s*\d+\.\s+/.test(line))
-  .map((line) => line.replace(/^\s*\d+\.\s+/, "").trim());
-
-const hasPlaceholders =
+const incomplete =
   /\[ADD OFFICIAL SECTOR/i.test(profile) ||
   /Paste the approved company profile here/i.test(profile) ||
-  sectorLines.some((sector) => !sector || /\[.*\]/.test(sector));
+  sectors.length !== 12 ||
+  sectors.some(sector => !sector || /\[.*\]/.test(sector));
 
-if (hasPlaceholders || sectorLines.length !== 12) {
-  console.log("Setup required: complete the approved company profile and provide exactly 12 official sectors. No content prompt was created.");
+if (incomplete) {
+  console.log("SETUP_REQUIRED: add the approved company profile and exactly 12 official sectors. No AI request was sent.");
   process.exit(0);
 }
 
-const outDir = "content/prompts";
-await fs.mkdir(outDir, { recursive: true });
+const apiKey = process.env.GEMINI_API_KEY;
+if (!apiKey) {
+  console.log("SETUP_REQUIRED: add GEMINI_API_KEY to GitHub Actions repository secrets. No AI request was sent.");
+  process.exit(0);
+}
 
-const files = (await fs.readdir(outDir))
-  .filter((file) => file.endsWith(".md"))
-  .sort();
+const outputDir = "content/drafts";
+await fs.mkdir(outputDir, { recursive: true });
+const files = (await fs.readdir(outputDir)).filter(file => file.endsWith(".json")).sort();
 
 if (files.length) {
-  const latestPath = path.join(outDir, files.at(-1));
-  const latestText = await fs.readFile(latestPath, "utf8");
-  const match = latestText.match(/^created_at:\s*(.+)$/m);
-  const lastTime = match ? Date.parse(match[1].trim()) : NaN;
+  const latest = JSON.parse(await fs.readFile(path.join(outputDir, files.at(-1)), "utf8"));
+  const lastTime = Date.parse(latest.created_at || "");
   if (Number.isFinite(lastTime) && Date.now() - lastTime < 48 * 60 * 60 * 1000) {
-    console.log("Skipped: a content prompt was prepared less than 48 hours ago.");
+    console.log("SKIPPED: a draft was generated less than 48 hours ago.");
     process.exit(0);
   }
 }
 
 let previousSector = "";
 if (files.length) {
-  const latestText = await fs.readFile(path.join(outDir, files.at(-1)), "utf8");
-  const match = latestText.match(/^sector:\s*(.+)$/m);
-  previousSector = match ? match[1].trim() : "";
+  const latest = JSON.parse(await fs.readFile(path.join(outputDir, files.at(-1)), "utf8"));
+  previousSector = latest.sector || "";
 }
-const previousIndex = sectorLines.indexOf(previousSector);
-const sector = sectorLines[(previousIndex + 1 + sectorLines.length) % sectorLines.length];
+const previousIndex = sectors.indexOf(previousSector);
+const sector = sectors[(previousIndex + 1 + sectors.length) % sectors.length];
+
+const prompt = "You are the bilingual corporate marketing writer for AFRODAR FOR MULTI ACTIVITIES CO. LTD.\n" +
+"Create one publication-ready DRAFT for the official sector: " + sector + ".\n" +
+"Return ONLY valid JSON with these keys: sector, title_ar, body_ar, title_en, body_en, visual_brief, hashtags_ar, hashtags_en, factual_basis.\n" +
+"Write natural professional Arabic and English suitable for Facebook.\n" +
+"Use only facts in the approved company profile below. Do not invent projects, customers, statistics, certifications, locations, awards, contact details, or capabilities.\n" +
+"Do not add any sector outside the official twelve. Do not describe procurement as a department or sector.\n" +
+"The visual_brief describes a realistic image/video concept; do not claim media was generated.\n" +
+"This is a draft requiring human review. Do not claim it was published.\n\nApproved company profile:\n" + profile;
+
+const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+const response = await fetch(endpoint, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+  body: JSON.stringify({
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 2600 }
+  })
+});
+const raw = await response.text();
+if (!response.ok) {
+  console.error("Gemini API error " + response.status + ": " + raw.slice(0, 1200));
+  process.exit(1);
+}
+const result = JSON.parse(raw);
+const generated = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+if (!generated) throw new Error("Gemini returned no text content.");
+
+let draft;
+try { draft = JSON.parse(generated); }
+catch { throw new Error("Gemini response was not valid JSON; refusing to save an unstructured draft."); }
+
+for (const field of ["title_ar", "body_ar", "title_en", "body_en", "visual_brief"]) {
+  if (typeof draft[field] !== "string" || !draft[field].trim()) {
+    throw new Error("Gemini draft is missing required field: " + field);
+  }
+}
 
 const createdAt = new Date().toISOString();
-const prompt = `أنت كاتب التسويق المؤسسي لشركة AFRODAR FOR MULTI ACTIVITIES CO. LTD.
-
-أنشئ مسودة منشور احترافي عن القطاع الرسمي التالي فقط: ${sector}
-
-التزم بالتعليمات:
-- اكتب المنشور بالعربية والإنجليزية.
-- اجعل النص مناسباً لصفحة Facebook، واضحاً ومهنياً وغير مبالغ فيه.
-- اقترح فكرة صورة أو فيديو قصير يمكن إنتاجه، مع وصف بصري واضح.
-- اقترح هاشتاقات مناسبة باللغتين.
-- استخدم الحقائق الواردة في ملف الشركة أدناه فقط.
-- لا تخترع مشاريع أو عملاء أو أرقاماً أو شهادات أو مواقع أو إنجازات أو قدرات غير مذكورة.
-- لا تضف أي قطاع غير القطاعات الاثني عشر المعتمدة.
-- لا تذكر المشتريات كإدارة أو قطاع.
-- لا تدّع أن المنشور نُشر. أخرج مسودة للمراجعة والاعتماد فقط.
-- أعد النتيجة بعناوين: القطاع، العنوان العربي، النص العربي، العنوان الإنجليزي، النص الإنجليزي، فكرة الصورة/الفيديو، الهاشتاقات، الحقائق المرجعية.
-
-ملف الشركة المعتمد:
-${profile}`;
-
-const stamp = createdAt.replace(/[:.]/g, "-");
-const outputPath = path.join(outDir, `${stamp}.md`);
-const content = `---
-created_at: ${createdAt}
-sector: ${sector}
-status: prompt_ready_for_claude_free
----
-
-# AFRODAR content request
-
-**Selected official sector:** ${sector}
-
-انسخ الطلب التالي إلى Claude Free لإنتاج مسودة المحتوى:
-
----
-
-${prompt}
-`;
-
-await fs.writeFile(outputPath, content, "utf8");
-console.log(`Created free Claude prompt: ${outputPath}`);
+const record = {
+  id: createdAt.replace(/[:.]/g, "-"),
+  created_at: createdAt,
+  provider: "Google Gemini API",
+  model: "gemini-3.8-flash",
+  sector,
+  status: "pending_review",
+  ...draft
+};
+const filename = createdAt.replace(/[:.]/g, "-") + ".json";
+await fs.writeFile(path.join(outputDir, filename), JSON.stringify(record, null, 2) + "\n", "utf8");
+console.log("DRAFT_CREATED: " + path.join(outputDir, filename));
