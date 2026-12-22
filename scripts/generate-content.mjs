@@ -55,7 +55,7 @@ const prompt = "You are the bilingual corporate marketing writer for AFRODAR FOR
 "The visual_brief describes a realistic image/video concept; do not claim media was generated.\n" +
 "This is a draft requiring human review. Do not claim it was published.\n\nApproved company profile:\n" + profile;
 
-const models = ["gemini-3.8-flash", "gemini-3.7-flash"];
+const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 const requestBody = JSON.stringify({
   contents: [{ role: "user", parts: [{ text: prompt }] }],
   generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 2600 }
