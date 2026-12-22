@@ -1,70 +1,88 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const apiKey = process.env.ANTHROPIC_API_KEY;
-const model = process.env.CLAUDE_MODEL || "claude-sonnet-4-5";
-if (!apiKey) {
-  console.log("Setup required: add ANTHROPIC_API_KEY in GitHub Actions Secrets.");
-  process.exit(0);
-}
-
 const profilePath = "content/company-profile.md";
 const profile = await fs.readFile(profilePath, "utf8");
-if (/\[ADD OFFICIAL SECTOR/i.test(profile) || /Paste the approved company profile here/i.test(profile)) {
-  console.log("Setup required: complete content/company-profile.md with the approved profile and exact 12 sectors.");
+
+const sectorLines = profile.split(/\r?\n/)
+  .filter((line) => /^\s*\d+\.\s+/.test(line))
+  .map((line) => line.replace(/^\s*\d+\.\s+/, "").trim());
+
+const hasPlaceholders =
+  /\[ADD OFFICIAL SECTOR/i.test(profile) ||
+  /Paste the approved company profile here/i.test(profile) ||
+  sectorLines.some((sector) => !sector || /\[.*\]/.test(sector));
+
+if (hasPlaceholders || sectorLines.length !== 12) {
+  console.log("Setup required: complete the approved company profile and provide exactly 12 official sectors. No content prompt was created.");
   process.exit(0);
 }
 
-const outDir = "content/drafts";
+const outDir = "content/prompts";
 await fs.mkdir(outDir, { recursive: true });
-const files = (await fs.readdir(outDir)).filter((f) => f.endsWith(".json")).sort();
+
+const files = (await fs.readdir(outDir))
+  .filter((file) => file.endsWith(".md"))
+  .sort();
+
 if (files.length) {
-  const latest = JSON.parse(await fs.readFile(path.join(outDir, files.at(-1)), "utf8"));
-  const lastTime = Date.parse(latest.created_at || "");
+  const latestPath = path.join(outDir, files.at(-1));
+  const latestText = await fs.readFile(latestPath, "utf8");
+  const match = latestText.match(/^created_at:\s*(.+)$/m);
+  const lastTime = match ? Date.parse(match[1].trim()) : NaN;
   if (Number.isFinite(lastTime) && Date.now() - lastTime < 48 * 60 * 60 * 1000) {
-    console.log("Skipped: the previous draft was created less than 48 hours ago.");
+    console.log("Skipped: a content prompt was prepared less than 48 hours ago.");
     process.exit(0);
   }
 }
 
-const prompt = `You are AFRODAR's professional bilingual marketing writer.
-Use ONLY the approved facts in the company profile below. Never invent clients, projects, numbers, certifications, locations, awards, or claims.
-Choose one of the listed official sectors, rotate away from the most recently used sector when possible, and create ONE useful social-media draft.
-Return valid JSON only, with exactly these keys:
-sector, title_ar, body_ar, title_en, body_en, hashtags_ar, hashtags_en, visual_brief, factual_basis.
-hashtags_ar and hashtags_en must be arrays. factual_basis must briefly identify which source facts support the post.
-Do not claim the post is published. Do not include phone numbers, email addresses, or URLs unless present in the source.
-APPROVED COMPANY PROFILE:
+let previousSector = "";
+if (files.length) {
+  const latestText = await fs.readFile(path.join(outDir, files.at(-1)), "utf8");
+  const match = latestText.match(/^sector:\s*(.+)$/m);
+  previousSector = match ? match[1].trim() : "";
+}
+const previousIndex = sectorLines.indexOf(previousSector);
+const sector = sectorLines[(previousIndex + 1 + sectorLines.length) % sectorLines.length];
+
+const createdAt = new Date().toISOString();
+const prompt = `أنت كاتب التسويق المؤسسي لشركة AFRODAR FOR MULTI ACTIVITIES CO. LTD.
+
+أنشئ مسودة منشور احترافي عن القطاع الرسمي التالي فقط: ${sector}
+
+التزم بالتعليمات:
+- اكتب المنشور بالعربية والإنجليزية.
+- اجعل النص مناسباً لصفحة Facebook، واضحاً ومهنياً وغير مبالغ فيه.
+- اقترح فكرة صورة أو فيديو قصير يمكن إنتاجه، مع وصف بصري واضح.
+- اقترح هاشتاقات مناسبة باللغتين.
+- استخدم الحقائق الواردة في ملف الشركة أدناه فقط.
+- لا تخترع مشاريع أو عملاء أو أرقاماً أو شهادات أو مواقع أو إنجازات أو قدرات غير مذكورة.
+- لا تضف أي قطاع غير القطاعات الاثني عشر المعتمدة.
+- لا تذكر المشتريات كإدارة أو قطاع.
+- لا تدّع أن المنشور نُشر. أخرج مسودة للمراجعة والاعتماد فقط.
+- أعد النتيجة بعناوين: القطاع، العنوان العربي، النص العربي، العنوان الإنجليزي، النص الإنجليزي، فكرة الصورة/الفيديو، الهاشتاقات، الحقائق المرجعية.
+
+ملف الشركة المعتمد:
 ${profile}`;
 
-const response = await fetch("https://api.anthropic.com/v1/messages", {
-  method: "POST",
-  headers: {
-    "content-type": "application/json",
-    "x-api-key": apiKey,
-    "anthropic-version": "2023-06-01"
-  },
-  body: JSON.stringify({
-    model,
-    max_tokens: 1400,
-    messages: [{ role: "user", content: prompt }]
-  })
-});
-if (!response.ok) {
-  const detail = await response.text();
-  throw new Error(`Claude API request failed (${response.status}): ${detail.slice(0, 700)}`);
-}
-const data = await response.json();
-const raw = (data.content || []).filter((part) => part.type === "text").map((part) => part.text).join("\n").trim();
-const cleaned = raw.replace(/^\x60{3}(?:json)?\s*/i, "").replace(/\s*\x60{3}$/i, "");
-const draft = JSON.parse(cleaned);
-for (const key of ["sector", "title_ar", "body_ar", "title_en", "body_en", "visual_brief", "factual_basis"]) {
-  if (!draft[key] || typeof draft[key] !== "string") throw new Error(`Claude response missing valid field: ${key}`);
-}
-draft.status = "pending_review";
-draft.created_at = new Date().toISOString();
-draft.generated_by = "Claude";
-const stamp = draft.created_at.replace(/[:.]/g, "-");
-const outputPath = path.join(outDir, `${stamp}.json`);
-await fs.writeFile(outputPath, JSON.stringify(draft, null, 2) + "\n", "utf8");
-console.log(`Created draft: ${outputPath}`);
+const stamp = createdAt.replace(/[:.]/g, "-");
+const outputPath = path.join(outDir, `${stamp}.md`);
+const content = `---
+created_at: ${createdAt}
+sector: ${sector}
+status: prompt_ready_for_claude_free
+---
+
+# AFRODAR content request
+
+**Selected official sector:** ${sector}
+
+انسخ الطلب التالي إلى Claude Free لإنتاج مسودة المحتوى:
+
+---
+
+${prompt}
+`;
+
+await fs.writeFile(outputPath, content, "utf8");
+console.log(`Created free Claude prompt: ${outputPath}`);
