@@ -4,7 +4,7 @@
   "provider": "Google Gemini API",
   "model": "gemini-3.5-flash-lite",
   "sector": "Engineering, Construction and Contracting",
-  "status": "pending_review",
+  "status": "approved",
   "title_ar": "خدمات الهندسة، الإنشاءات والمقاولات المتكاملة من شركة أفرودار",
   "body_ar": "تقدم شركة أفرودار للأنشطة المتعددة المحدودة حلولاً متكاملة ضمن قطاع الهندسة، الإنشاءات والمقاولات. تشمل قدراتنا الأعمال المدنية والإنشائية، الطرق والبنية التحتية، الأعمال الكهربائية والميكانيكية، أعمال التأهيل والصيانة، إدارة المشاريع، ومشاريع تسليم المفتاح (EPC). نجمع بين القدرات الهندسية والإدارية والشراكات الاستراتيجية لتقديم حلول عملية تلبي متطلبات المشاريع وفق معايير الجودة والكفاءة والمسؤولية المهنية. (هذا مسودّة خاضعة للمراجعة البشرية)",
   "title_en": "Integrated Engineering, Construction and Contracting Services by AFRODAR",
@@ -24,5 +24,7 @@
     "#ProjectManagement",
     "#EPCProjects"
   ],
-  "factual_basis": "Derived from approved company profile section on Engineering, Construction and Contracting sector, company identity, business model, and core values. No invented projects, locations, or statistics."
+  "factual_basis": "Derived from approved company profile section on Engineering, Construction and Contracting sector, company identity, business model, and core values. No invented projects, locations, or statistics.",
+  "reviewed_at": "2026-12-22T11:03:33.733Z",
+  "review_note": "اختبار اعتماد المسودة"
 }
