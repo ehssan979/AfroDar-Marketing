@@ -2,11 +2,13 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const profile = await fs.readFile("content/company-profile.md", "utf8");
-const sectors = profile.split(/\r?\n/)
+const sectorSection = profile.split(/^## Official 12 business sectors\s*$/m)[1]?.split(/^## /m)[0] || "";
+const sectors = sectorSection.split(/\r?\n/)
   .filter(line => /^\s*\d+\.\s+/.test(line))
   .map(line => line.replace(/^\s*\d+\.\s+/, "").trim());
 
 const incomplete =
+  !sectorSection ||
   /\[ADD OFFICIAL SECTOR/i.test(profile) ||
   /Paste the approved company profile here/i.test(profile) ||
   sectors.length !== 12 ||
