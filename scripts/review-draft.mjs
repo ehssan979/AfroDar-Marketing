@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const filename=process.env.DRAFT_FILE||'';
+const decision=process.env.DECISION||'';
+const allowed=new Set(['approved','changes_requested','rejected']);
+if(!/^[0-9A-Za-zT._-]+\.json$/.test(filename)||filename.includes('..'))throw new Error('Invalid draft filename.');
+if(!allowed.has(decision))throw new Error('Invalid review decision.');
+const file=path.join('content','drafts',filename);
+if(!fs.existsSync(file))throw new Error(`Draft not found: ${filename}`);
+const draft=JSON.parse(fs.readFileSync(file,'utf8'));
+if(!draft||typeof draft!=='object'||Array.isArray(draft))throw new Error('Draft JSON must be an object.');
+draft.status=decision;
+draft.reviewed_at=new Date().toISOString();
+draft.review_note=String(process.env.REVIEW_NOTE||'').slice(0,2000);
+fs.writeFileSync(file,JSON.stringify(draft,null,2)+'\n');
+console.log(`REVIEW_RECORDED: ${filename} -> ${decision}`);

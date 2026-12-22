@@ -1,33 +1,15 @@
-const sectors=[
-{name:'الهندسة',desc:'حلول هندسية وتصميم وتنفيذ المشروعات.'},
-{name:'الاتصالات',desc:'البنية التحتية للاتصالات وحلول الاتصال.'},
-{name:'الطاقة',desc:'حلول وخدمات قطاع الطاقة.'},
-{name:'خدمات آبار النفط',desc:'خدمات مساندة لعمليات آبار النفط.'},
-{name:'التعدين',desc:'خدمات وأنشطة مرتبطة بقطاع التعدين.'},
-{name:'المقاولات',desc:'تنفيذ الأعمال والمشروعات والمقاولات.'},
-{name:'التقنية',desc:'الحلول الرقمية والأنظمة والتقنيات.'},
-{name:'التجارة',desc:'الأنشطة والخدمات التجارية.'},
-{name:'خدمات الاستثمار',desc:'خدمات وفرص الاستثمار.'}
-];
-const key='afrodarMarketingPostsV1';
-let posts=JSON.parse(localStorage.getItem(key)||'[]');
-const $=id=>document.getElementById(id);
-const save=()=>localStorage.setItem(key,JSON.stringify(posts));
-const fmt=d=>d?new Date(d+'T00:00:00').toLocaleDateString('ar',{year:'numeric',month:'short',day:'numeric'}):'غير محدد';
-function render(){ $('totalCount').textContent=posts.length;$('reviewCount').textContent=posts.filter(p=>p.status==='مراجعة').length;$('scheduledCount').textContent=posts.filter(p=>p.status==='مجدول').length;$('publishedCount').textContent=posts.filter(p=>p.status==='منشور').length;
-const card=p=>`<article class="post-card"><div class="post-info"><b>${esc(p.title)}</b><p>${esc(p.body)}</p><div class="meta"><span>${esc(p.sector)}</span><span>•</span><span>${fmt(p.date)}</span></div></div><div><span class="status ${p.status==='منشور'?'good':'pending'}">${p.status}</span> <button class="text-btn" data-edit="${p.id}">تعديل</button> <button class="text-btn" data-approve="${p.id}">اعتماد</button></div></article>`;
-$('recentPosts').innerHTML=posts.length?posts.slice().sort((a,b)=>b.created-a.created).slice(0,5).map(card).join(''):'<div class="empty">لا توجد منشورات بعد. أنشئ أول منشور للبدء.</div>';
-$('calendarList').innerHTML=posts.length?posts.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(card).join(''):'<div class="empty">جدول المحتوى فارغ حالياً.</div>';
-$('sectorGrid').innerHTML=sectors.map(s=>`<article class="sector"><b>${s.name}</b><p>${s.desc}</p></article>`).join('');
-document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=()=>{const p=posts.find(x=>x.id===b.dataset.approve);if(p){p.status='مجدول';save();render();}});
-document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
-}
-function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function openEditor(id=null){const p=posts.find(x=>x.id===id);$('dialogTitle').textContent=p?'تعديل المنشور':'إنشاء منشور';$('postTitle').value=p?.title||'';$('postSector').value=p?.sector||sectors[0].name;$('postBody').value=p?.body||'';$('postDate').value=p?.date||new Date().toISOString().slice(0,10);$('postForm').dataset.edit=id||'';$('postDialog').showModal();}
-$('postSector').innerHTML=sectors.map(s=>`<option>${s.name}</option>`).join('');
-$('newPostBtn').onclick=()=>openEditor();$('closeDialog').onclick=$('cancelPost').onclick=()=>$('postDialog').close();
-$('postForm').onsubmit=e=>{e.preventDefault();const id=$('postForm').dataset.edit;const p={id:id||crypto.randomUUID(),title:$('postTitle').value.trim(),sector:$('postSector').value,body:$('postBody').value.trim(),date:$('postDate').value,status:'مراجعة',created:Date.now()};if(id){const i=posts.findIndex(x=>x.id===id);posts[i]={...posts[i],...p,status:posts[i].status};}else posts.unshift(p);save();render();$('postDialog').close();};
-$('scheduleBtn').onclick=()=>{const start=new Date();const existing=new Set(posts.map(p=>p.date));let made=0;for(let i=0;i<15;i++){const d=new Date(start);d.setDate(d.getDate()+i*2);const date=d.toISOString().slice(0,10);if(existing.has(date))continue;const s=sectors[(posts.length+made)%sectors.length];posts.push({id:crypto.randomUUID(),title:s.name+' | حضور AFRODAR في القطاع',sector:s.name,body:s.desc+'\n\nAFRODAR FOR MULTI ACTIVITIES CO. LTD.\nBuilding Infrastructure. Powering Connectivity. Enabling Growth.',date,status:'مراجعة',created:Date.now()+made});made++;}save();render();alert('تم تجهيز '+made+' مسودة بمواعيد تفصل بينها يومان. راجعها قبل اعتمادها.');};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');});
-document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click());
-render();
+const API='https://api.github.com/repos/ehssan979/AfroDar-Marketing/contents/content/drafts';
+const RAW='https://raw.githubusercontent.com/ehssan979/AfroDar-Marketing/main/';
+const ACTIONS='https://github.com/ehssan979/AfroDar-Marketing/actions/workflows/review-draft.yml';
+const sectors=['قطاع الهندسة والإنشاءات والمقاولات','قطاع الاتصالات والبنية التحتية الرقمية','قطاع الطاقة والطاقة المتجددة','قطاع النفط والغاز وخدمات الآبار','قطاع التعدين والموارد المعدنية','قطاع تقنية المعلومات والتحول الرقمي','قطاع الصحة والسلامة المهنية والبيئة HSE','قطاع الزراعة والثروة الحيوانية والمشروعات الإنتاجية','قطاع التجارة والتوريد والخدمات اللوجستية','قطاع الخدمات المالية وترتيب تمويل المشاريع','قطاع التدريب والتطوير المهني','قطاع الاستثمار وتطوير الأعمال'];
+const $=id=>document.getElementById(id);let drafts=[],loadError='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=s=>s?new Date(s).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}):'غير محدد';
+const statusLabel=s=>({pending_review:'بانتظار المراجعة',approved:'تم الاعتماد',changes_requested:'مطلوب تعديل',rejected:'مرفوض',published:'تم النشر'}[s]||s||'غير محدد');
+function card(p){const status=p.status||'pending_review';return `<article class="post-card draft-card"><div class="post-info"><div class="meta"><span>${esc(p.sector)}</span><span>•</span><span>${date(p.created_at)}</span></div><b>${esc(p.title_ar||p.title_en||'مسودة بدون عنوان')}</b><p>${esc(p.body_ar||'')}</p><details><summary>عرض المحتوى الإنجليزي والتفاصيل</summary><h4>${esc(p.title_en||'')}</h4><p class="full-copy">${esc(p.body_en||'')}</p><p><b>الصورة المقترحة:</b> ${esc(p.visual_brief||'غير محدد')}</p><p><b>وسوم:</b> ${esc([...(p.hashtags_ar||[]),...(p.hashtags_en||[])].join(' '))}</p><p><b>النموذج:</b> ${esc(p.model||'')} · ${esc(p.provider||'')}</p></details><div class="meta"><span>الملف: ${esc(p.filename)}</span></div></div><div class="draft-actions"><span class="status ${status==='approved'?'good':status==='pending_review'?'pending':'neutral'}">${esc(statusLabel(status))}</span><button class="secondary review-btn" data-review="${esc(p.filename)}">مراجعة القرار عبر GitHub</button></div></article>`;}
+function render(){const pending=drafts.filter(x=>(x.status||'pending_review')==='pending_review').length;$('totalCount').textContent=drafts.length;$('reviewCount').textContent=pending;$('scheduledCount').textContent=drafts.filter(x=>x.status==='approved').length;$('publishedCount').textContent=drafts.filter(x=>x.status==='published').length;const html=drafts.length?drafts.slice().sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')).map(card).join(''):`<div class="empty">${loadError?esc(loadError):'لا توجد مسودات في المستودع حتى الآن.'}</div>`;$('recentPosts').innerHTML=html;$('calendarList').innerHTML=html;$('sectorGrid').innerHTML=sectors.map(s=>`<article class="sector"><b>${esc(s)}</b><p>قطاع رسمي ضمن ملف شركة أفرودار.</p></article>`).join('');document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{const file=b.dataset.review;const url=ACTIONS+'?query='+encodeURIComponent('branch:main');window.open(url,'_blank','noopener');alert('في صفحة GitHub Actions اختر Review AFRODAR draft ثم Run workflow. أدخل اسم الملف: '+file+'، واختر القرار، ثم أضف ملاحظة إن لزم.');});}
+async function loadDrafts(){try{$('recentPosts').innerHTML='<div class="empty">جارٍ تحميل المسودات من GitHub…</div>';const res=await fetch(API,{headers:{Accept:'application/vnd.github+json'}});if(!res.ok)throw new Error('GitHub API HTTP '+res.status);const files=await res.json();const jsonFiles=files.filter(f=>f.type==='file'&&f.name.endsWith('.json'));const results=await Promise.all(jsonFiles.map(async f=>{const r=await fetch(RAW+'content/drafts/'+encodeURIComponent(f.name));if(!r.ok)throw new Error('تعذر قراءة '+f.name);return {...await r.json(),filename:f.name};}));drafts=results;loadError='';render();}catch(e){loadError='تعذر تحميل المسودات: '+e.message+' — تحقق من اتصال الإنترنت وإتاحة المستودع للعامة.';render();}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');});document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click());
+$('newPostBtn').onclick=()=>{document.querySelector('[data-tab="library"]').click();alert('المسودات التسويقية تُنشأ حالياً بواسطة Gemini تلقائياً. لإضافة مسودة جديدة شغّل Generate AFRODAR marketing draft من GitHub Actions.');};
+const refresh=document.createElement('button');refresh.className='secondary';refresh.textContent='تحديث المسودات';refresh.onclick=loadDrafts;document.querySelector('.hero').appendChild(refresh);
+loadDrafts();

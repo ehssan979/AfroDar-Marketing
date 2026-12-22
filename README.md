@@ -22,3 +22,9 @@
 
 ## الأمان
 لا تضع كلمات مرور أو رموز وصول أو مفاتيح API في ملفات الواجهة أو المستودع العام.
+
+## مراجعة المسودات من لوحة التحكم
+- تقرأ الواجهة ملفات JSON مباشرة من `content/drafts/` عبر GitHub API العام؛ لا تعتمد على localStorage.
+- زر "مراجعة القرار عبر GitHub" يفتح صفحة GitHub Actions. اختر workflow باسم `Review AFRODAR draft`، وأدخل اسم الملف والقرار والملاحظة الاختيارية ثم شغّل workflow.
+- يسجل workflow القرار (`approved` أو `changes_requested` أو `rejected`) وتاريخ المراجعة والملاحظة داخل ملف المسودة ثم ينشئ commit.
+- لا يوجد GitHub token في الواجهة. اعتماد المسودة لا يعني نشرها على Facebook.

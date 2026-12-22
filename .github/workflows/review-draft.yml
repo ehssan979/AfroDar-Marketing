@@ -1,0 +1,46 @@
+name: Review AFRODAR draft
+on:
+  workflow_dispatch:
+    inputs:
+      draft_file:
+        description: 'Draft filename inside content/drafts (example: 2026-12-22T10-39-19-948Z.json)'
+        required: true
+        type: string
+      decision:
+        description: 'Review decision'
+        required: true
+        type: choice
+        options:
+          - approved
+          - changes_requested
+          - rejected
+      review_note:
+        description: 'Optional reviewer note'
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: afrodar-draft-review
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate and record review decision
+        env:
+          DRAFT_FILE: ${{ inputs.draft_file }}
+          DECISION: ${{ inputs.decision }}
+          REVIEW_NOTE: ${{ inputs.review_note }}
+        run: node scripts/review-draft.mjs
+      - name: Commit review decision
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add content/drafts
+          git commit -m "Review AFRODAR draft: ${{ inputs.decision }}"
+          git push

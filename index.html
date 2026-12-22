@@ -8,30 +8,30 @@
 <body>
 <header class="topbar"><div class="brand"><span class="mark">A</span><div><b>AFRODAR</b><small>MARKETING CONTROL</small></div></div><div class="top-actions"><span class="live-dot"></span><span>مساحة العمل</span></div></header>
 <main class="shell">
-<section class="hero"><div><p class="eyebrow">DIGITAL MARKETING WORKSPACE</p><h1>إدارة التسويق والمحتوى</h1><p>إدارة محتوى AFRODAR وإنشاء مسودات Gemini تلقائياً كل 48 ساعة.</p></div><button id="newPostBtn" class="primary">＋ منشور جديد</button></section>
+<section class="hero"><div><p class="eyebrow">DIGITAL MARKETING WORKSPACE</p><h1>إدارة التسويق والمحتوى</h1><p>المسودات الحقيقية من GitHub؛ راجع المحتوى العربي والإنجليزي وسجّل قرارك بأمان.</p></div><button id="newPostBtn" class="primary">إجراءات التوليد</button></section>
 <section class="stats">
 <article><span>إجمالي المنشورات</span><strong id="totalCount">0</strong></article><article><span>بانتظار المراجعة</span><strong id="reviewCount">0</strong></article><article><span>مجدولة</span><strong id="scheduledCount">0</strong></article><article><span>منشورة</span><strong id="publishedCount">0</strong></article>
 </section>
 <nav class="tabs"><button class="tab active" data-tab="dashboard">لوحة التحكم</button><button class="tab" data-tab="calendar">جدول المحتوى</button><button class="tab" data-tab="library">مكتبة المحتوى</button><button class="tab" data-tab="settings">الإعدادات والربط</button></nav>
 <section id="dashboard" class="panel active">
-<div class="section-head"><div><h2>سير العمل</h2><p>تجهيز الطلب، إنشاء المسودة في Gemini، ثم المراجعة والاعتماد.</p></div><span class="pill">طلب جديد كل 48 ساعة</span></div>
+<div class="section-head"><div><h2>سير العمل</h2><p>إنشاء المسودة في Gemini، جلبها من GitHub، ثم تسجيل قرار المراجعة.</p></div><span class="pill">طلب جديد كل 48 ساعة</span></div>
 <div class="workflow"><div><i>1</i><b>تجهيز الطلب</b><small>GitHub Actions</small></div><span>←</span><div><i>2</i><b>إنشاء المحتوى</b><small>Gemini API</small></div><span>←</span><div><i>3</i><b>مراجعة واعتماد</b><small>قبل النشر</small></div><span>←</span><div><i>4</i><b>النشر</b><small>بعد ربط Meta</small></div></div>
 <div class="section-head"><div><h2>أحدث المنشورات</h2><p>تابع حالة المحتوى الجاري تجهيزه.</p></div><button class="text-btn" data-goto="calendar">عرض الكل ←</button></div>
 <div id="recentPosts" class="post-list"></div>
 </section>
 <section id="calendar" class="panel">
-<div class="section-head"><div><h2>جدول المحتوى</h2><p>سيتم تفعيل الجدولة بعد استكمال القطاعات الاثني عشر المعتمدة.</p></div><button id="scheduleBtn" class="secondary" disabled>بانتظار ملف القطاعات</button></div>
+<div class="section-head"><div><h2>جدول المحتوى</h2><p>المسودات المولدة فعلياً بواسطة Gemini من مستودع GitHub.</p></div><span class="pill">مصدر البيانات: GitHub</span></div>
 <div id="calendarList" class="post-list"></div>
 </section>
 <section id="library" class="panel">
-<div class="section-head"><div><h2>مكتبة المحتوى</h2><p>الأنشطة المتاحة حالياً لا تمثل القائمة الرسمية الكاملة ذات 12 قطاعاً.</p></div></div>
+<div class="section-head"><div><h2>مكتبة المحتوى</h2><p>القطاعات الاثنا عشر وفق ملف الشركة الرسمي.</p></div></div>
 <div id="sectorGrid" class="sector-grid"></div>
 </section>
 <section id="settings" class="panel">
 <div class="section-head"><div><h2>الإعدادات والربط</h2><p>متطلبات تشغيل النشر والردود الآلية.</p></div></div>
-<div class="integration"><div><b>Google Gemini API</b><span class="status pending">بانتظار مفتاح API وملف الشركة</span><p>ينشئ GitHub Actions مسودة عربية وإنجليزية تلقائياً كل 48 ساعة بعد إضافة GEMINI_API_KEY واستكمال القطاعات الرسمية الاثني عشر. تُحفظ المسودات للمراجعة فقط.</p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">إنشاء Gemini API Key</a></div><div><b>Facebook / Meta</b><span class="status pending">غير مربوط</span><p>يلزم ربط صفحة الشركة عبر Meta for Developers ومنح صلاحيات النشر وقراءة الرسائل، ثم حفظ الرموز في خادم آمن.</p></div><div><b>البريد الإلكتروني</b><span class="status pending">غير مربوط</span><p>يلزم تحديد مزود البريد وإعداد SMTP أو API مع عنوان الردود المعتمد.</p></div><div><b>حماية الحساب</b><span class="status good">مفعّلة في الواجهة</span><p>لا تضع كلمات المرور أو رموز Meta أو مفاتيح البريد داخل ملفات الموقع أو GitHub.</p></div></div>
-<div class="notice"><b>شرط تفعيل التوليد</b><p>يلزم استكمال ملف الشركة الرسمي وإضافة GEMINI_API_KEY إلى GitHub Secrets قبل بدء التوليد الفعلي. لا توجد حالياً مسودات Gemini فعلية.</p></div>
-<div class="notice"><b>تنبيه التشغيل</b><p>الواجهة الحالية تحفظ المنشورات في المتصفح فقط. النشر الفعلي والرد التلقائي غير مفعّلين قبل إعداد خادم آمن وربط Meta والبريد واختبار الصلاحيات.</p></div>
+<div class="integration"><div><b>Google Gemini API</b><span class="status good">متصل ويعمل</span><p>ينشئ GitHub Actions مسودات عربية وإنجليزية باستخدام Gemini، ويحفظها في content/drafts للمراجعة البشرية قبل النشر.</p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">إنشاء Gemini API Key</a></div><div><b>Facebook / Meta</b><span class="status pending">غير مربوط</span><p>يلزم ربط صفحة الشركة عبر Meta for Developers ومنح صلاحيات النشر وقراءة الرسائل، ثم حفظ الرموز في خادم آمن.</p></div><div><b>البريد الإلكتروني</b><span class="status pending">غير مربوط</span><p>يلزم تحديد مزود البريد وإعداد SMTP أو API مع عنوان الردود المعتمد.</p></div><div><b>حماية الحساب</b><span class="status good">المفتاح محفوظ في GitHub Secrets</span><p>لا تضع كلمات المرور أو رموز Meta أو مفاتيح البريد داخل ملفات الموقع أو GitHub.</p></div></div>
+<div class="notice"><b>آلية مراجعة المسودات</b><p>اقرأ المسودة من اللوحة، ثم افتح GitHub Actions واختر Review AFRODAR draft لتسجيل الاعتماد أو طلب التعديل أو الرفض. لا يُخزّن أي رمز وصول داخل الموقع.</p><a href="https://github.com/ehssan979/AfroDar-Marketing/actions/workflows/review-draft.yml" target="_blank" rel="noopener">فتح سير عمل المراجعة في GitHub</a></div>
+<div class="notice"><b>تنبيه التشغيل</b><p>اللوحة تقرأ المسودات من المستودع العام مباشرة. اعتماد المسودة لا ينشرها على Facebook؛ النشر والردود البريدية ما زالا غير مربوطين.</p></div>
 </section>
 </main>
 <dialog id="postDialog"><form id="postForm" method="dialog"><div class="dialog-head"><h2 id="dialogTitle">إنشاء منشور</h2><button type="button" id="closeDialog" class="icon-btn">✕</button></div>
