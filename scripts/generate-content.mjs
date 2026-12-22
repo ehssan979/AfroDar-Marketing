@@ -56,14 +56,31 @@ const prompt = "You are the bilingual corporate marketing writer for AFRODAR FOR
 "This is a draft requiring human review. Do not claim it was published.\n\nApproved company profile:\n" + profile;
 
 const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
-const response = await fetch(endpoint, {
-  method: "POST",
-  headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-  body: JSON.stringify({
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 2600 }
-  })
+const requestBody = JSON.stringify({
+  contents: [{ role: "user", parts: [{ text: prompt }] }],
+  generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 2600 }
 });
+let response;
+for (let attempt = 1; attempt <= 4; attempt++) {
+  try {
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: requestBody,
+      signal: AbortSignal.timeout(45000)
+    });
+  } catch (error) {
+    if (attempt === 4) throw error;
+    const delay = 5000 * (2 ** (attempt - 1));
+    console.log("Gemini network attempt " + attempt + " failed; retrying in " + (delay / 1000) + " seconds.");
+    await new Promise(resolve => setTimeout(resolve, delay));
+    continue;
+  }
+  if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 4) break;
+  const delay = 5000 * (2 ** (attempt - 1));
+  console.log("Gemini returned HTTP " + response.status + "; retrying in " + (delay / 1000) + " seconds (attempt " + (attempt + 1) + "/4).");
+  await new Promise(resolve => setTimeout(resolve, delay));
+}
 const raw = await response.text();
 if (!response.ok) {
   console.error("Gemini API error " + response.status + ": " + raw.slice(0, 1200));
