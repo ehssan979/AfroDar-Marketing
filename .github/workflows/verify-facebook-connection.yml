@@ -1,0 +1,34 @@
+name: Verify AFRODAR Facebook Page connection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify saved Page token without exposing it
+        env:
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const token = process.env.META_PAGE_ACCESS_TOKEN;
+          if (!token) throw new Error("META_PAGE_ACCESS_TOKEN secret is missing.");
+          const pageId = "1481084605092136";
+          const url = new URL(`https://graph.facebook.com/v27.0/${pageId}`);
+          url.searchParams.set("fields", "id,name");
+          url.searchParams.set("access_token", token);
+          const response = await fetch(url);
+          const data = await response.json();
+          if (!response.ok || data.error) {
+            const message = data.error?.message || `HTTP ${response.status}`;
+            throw new Error(`Facebook token verification failed: ${message}`);
+          }
+          if (data.id !== pageId) throw new Error("The token did not return the expected AFRODAR Page.");
+          console.log("FACEBOOK_PAGE_TOKEN_VALID");
+          console.log("Connected Page: " + data.name);
+          console.log("Page ID: " + data.id);
+          NODE
