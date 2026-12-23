@@ -29,20 +29,49 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Publish only the approved draft
+
+      - name: Reserve the approved draft before contacting Facebook
         env:
           DRAFT_FILE: ${{ inputs.draft_file }}
           CONFIRM_PUBLISH: ${{ inputs.confirmation }}
+          PUBLISH_PHASE: reserve
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
           META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          META_GRAPH_API_VERSION: v27.0
         run: node scripts/publish-facebook.mjs
-      - name: Save Facebook publication receipt
+
+      - name: Commit reservation before publication
+        env:
+          DRAFT_FILE: ${{ inputs.draft_file }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add content/drafts
-          git commit -m "Record AFRODAR Facebook publication"
+          git add "content/drafts/$DRAFT_FILE"
+          git diff --cached --quiet && { echo "No reservation change found."; exit 1; }
+          git commit -m "Reserve AFRODAR Facebook publication"
+          git push
+
+      - name: Publish the reserved draft to Facebook
+        env:
+          DRAFT_FILE: ${{ inputs.draft_file }}
+          CONFIRM_PUBLISH: ${{ inputs.confirmation }}
+          PUBLISH_PHASE: publish
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          META_GRAPH_API_VERSION: v27.0
+        run: node scripts/publish-facebook.mjs
+
+      - name: Save Facebook publication receipt
+        env:
+          DRAFT_FILE: ${{ inputs.draft_file }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "content/drafts/$DRAFT_FILE"
+          git commit -m "Record AFRODAR Facebook publication receipt"
           git push

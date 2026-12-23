@@ -1,10 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 
 const filename = process.env.DRAFT_FILE || "";
 const confirmation = process.env.CONFIRM_PUBLISH || "";
+const phase = process.env.PUBLISH_PHASE || "";
 const pageToken = process.env.META_PAGE_ACCESS_TOKEN || "";
-const pageId = "1481084605092136";
+const pageId = process.env.META_PAGE_ID || "";
+const graphVersion = process.env.META_GRAPH_API_VERSION || "v27.0";
 
 if (!/^[0-9A-Za-zT._-]+\.json$/.test(filename) || filename.includes("..")) {
   throw new Error("Invalid draft filename.");
@@ -12,8 +15,17 @@ if (!/^[0-9A-Za-zT._-]+\.json$/.test(filename) || filename.includes("..")) {
 if (confirmation !== "publish") {
   throw new Error("Publishing not confirmed. No Facebook request was sent.");
 }
+if (!/^\d+$/.test(pageId)) {
+  throw new Error("META_PAGE_ID is missing or invalid in GitHub Actions secrets.");
+}
 if (!pageToken) {
   throw new Error("META_PAGE_ACCESS_TOKEN is missing from GitHub Actions secrets.");
+}
+if (!/^v\d+\.\d+$/.test(graphVersion)) {
+  throw new Error("META_GRAPH_API_VERSION is invalid.");
+}
+if (!["reserve", "publish"].includes(phase)) {
+  throw new Error("PUBLISH_PHASE must be reserve or publish.");
 }
 
 const file = path.join("content", "drafts", filename);
@@ -21,27 +33,60 @@ const draft = JSON.parse(await fs.readFile(file, "utf8"));
 if (!draft || typeof draft !== "object" || Array.isArray(draft)) {
   throw new Error("Draft JSON must be an object.");
 }
-if (draft.status !== "approved") {
-  throw new Error(`Only approved drafts can be published. Current status: ${draft.status}`);
+
+function buildMessage(item) {
+  const ar = Array.isArray(item.hashtags_ar) ? item.hashtags_ar : [];
+  const en = Array.isArray(item.hashtags_en) ? item.hashtags_en : [];
+  if (![...ar, ...en].every(tag => typeof tag === "string")) {
+    throw new Error("Draft hashtags must be arrays of text values.");
+  }
+  const message = [
+    item.title_ar,
+    item.body_ar,
+    "",
+    item.title_en,
+    item.body_en,
+    "",
+    [...ar, ...en].join(" ")
+  ].filter(value => typeof value === "string" && value.trim()).join("\n").trim();
+  if (!message) throw new Error("Draft has no publishable text.");
+  return message;
 }
-if (draft.facebook_post_id || draft.status === "published") {
-  throw new Error("This draft is already marked as published; refusing duplicate publication.");
+
+if (phase === "reserve") {
+  if (draft.status !== "approved") {
+    throw new Error(`Only approved drafts can be reserved. Current status: ${draft.status}`);
+  }
+  if (draft.facebook_post_id || draft.publish_attempt_id) {
+    throw new Error("This draft already has a publication record or attempt; refusing duplicate publication.");
+  }
+
+  buildMessage(draft);
+  draft.status = "publishing";
+  draft.publish_attempt_id = randomUUID();
+  draft.publish_attempted_at = new Date().toISOString();
+  draft.publish_page_id = pageId;
+  await fs.writeFile(file, JSON.stringify(draft, null, 2) + "\n", "utf8");
+
+  console.log("PUBLICATION_RESERVED");
+  console.log("Draft: " + filename);
+  console.log("Page ID: " + pageId);
+  console.log("A committed reservation is required before Facebook is contacted.");
+  process.exit(0);
 }
 
-const hashtags = [...(draft.hashtags_ar || []), ...(draft.hashtags_en || [])].join(" ");
-const message = [
-  draft.title_ar,
-  draft.body_ar,
-  "",
-  draft.title_en,
-  draft.body_en,
-  "",
-  hashtags
-].filter(Boolean).join("\n").trim();
+if (draft.status !== "publishing" || !draft.publish_attempt_id) {
+  throw new Error("Draft has no committed publishing reservation. Refusing to contact Facebook.");
+}
+if (draft.publish_page_id !== pageId) {
+  throw new Error("The reserved Page ID does not match META_PAGE_ID. Manual review is required.");
+}
+if (draft.facebook_post_id) {
+  throw new Error("A Facebook post ID already exists; refusing duplicate publication.");
+}
 
-if (!message) throw new Error("Draft has no publishable text.");
-
-const endpoint = `https://graph.facebook.com/v27.0/${pageId}/feed`;
+const message = buildMessage(draft);
+const endpoint = `https://graph.facebook.com/${graphVersion}/${pageId}/feed`;
 const form = new URLSearchParams({ message, access_token: pageToken });
 const response = await fetch(endpoint, {
   method: "POST",
@@ -51,12 +96,15 @@ const response = await fetch(endpoint, {
 });
 const responseText = await response.text();
 let result;
-try { result = JSON.parse(responseText); }
-catch { throw new Error(`Facebook returned a non-JSON response (HTTP ${response.status}).`); }
+try {
+  result = JSON.parse(responseText);
+} catch {
+  throw new Error(`Facebook returned a non-JSON response (HTTP ${response.status}). Draft remains reserved; verify the Page before retrying.`);
+}
 
 if (!response.ok || result.error || !result.id) {
   const detail = result.error?.message || `HTTP ${response.status}`;
-  throw new Error(`Facebook publication failed: ${detail}`);
+  throw new Error(`Facebook publication failed: ${detail}. Draft remains reserved; do not reset it without checking the Page.`);
 }
 
 draft.status = "published";
