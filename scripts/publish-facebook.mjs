@@ -107,11 +107,30 @@ if (!response.ok || result.error || !result.id) {
   throw new Error(`Facebook publication failed: ${detail}. Draft remains reserved; do not reset it without checking the Page.`);
 }
 
+// Verify the newly-created post and retrieve Facebook's canonical permalink.
+const verifyUrl = new URL(`https://graph.facebook.com/${graphVersion}/${encodeURIComponent(result.id)}`);
+verifyUrl.searchParams.set("fields", "id,permalink_url");
+verifyUrl.searchParams.set("access_token", pageToken);
+const verifyResponse = await fetch(verifyUrl, { signal: AbortSignal.timeout(45000) });
+const verifyText = await verifyResponse.text();
+let verified;
+try {
+  verified = JSON.parse(verifyText);
+} catch {
+  throw new Error(`Facebook post verification returned non-JSON (HTTP ${verifyResponse.status}). Draft remains reserved; inspect the Page before retrying.`);
+}
+if (!verifyResponse.ok || verified.error || verified.id !== result.id || typeof verified.permalink_url !== "string" || !verified.permalink_url.startsWith("https://")) {
+  const detail = (verified.error?.message || `HTTP ${verifyResponse.status}`).replaceAll(pageToken, "[REDACTED]");
+  throw new Error(`Facebook post verification failed: ${detail}. Draft remains reserved; inspect the Page before retrying.`);
+}
+
 draft.status = "published";
 draft.published_at = new Date().toISOString();
-draft.facebook_post_id = result.id;
-draft.facebook_permalink = `https://www.facebook.com/${result.id}`;
+draft.facebook_post_id = verified.id;
+draft.facebook_permalink = verified.permalink_url;
+draft.facebook_verified_at = new Date().toISOString();
 await fs.writeFile(file, JSON.stringify(draft, null, 2) + "\n", "utf8");
 
-console.log("PUBLISHED_SUCCESSFULLY");
-console.log("Facebook post ID: " + result.id);
+console.log("PUBLISHED_AND_VERIFIED");
+console.log("Facebook post ID: " + verified.id);
+console.log("Facebook permalink: " + verified.permalink_url);
