@@ -1,0 +1,36 @@
+name: Diagnose AFRODAR Facebook Page permissions
+
+on:
+  workflow_dispatch:
+    inputs:
+      business_id:
+        description: "Meta Business Portfolio ID that owns the AFRODAR Page"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: afrodar-facebook-diagnostics
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Read-only Meta Page permission diagnostics
+        env:
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          META_BUSINESS_ID: ${{ inputs.business_id }}
+          META_GRAPH_API_VERSION: v27.0
+        run: node scripts/diagnose-facebook-permissions.mjs
