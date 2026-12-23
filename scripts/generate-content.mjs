@@ -16,13 +16,13 @@ const incomplete =
 
 if (incomplete) {
   console.log("SETUP_REQUIRED: add the approved company profile and exactly 12 official sectors. No AI request was sent.");
-  process.exit(0);
+  process.exit(1);
 }
 
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) {
   console.log("SETUP_REQUIRED: add GEMINI_API_KEY to GitHub Actions repository secrets. No AI request was sent.");
-  process.exit(0);
+  process.exit(1);
 }
 
 const outputDir = "content/drafts";
@@ -118,6 +118,12 @@ catch { throw new Error("Gemini response was not valid JSON; refusing to save an
 for (const field of ["title_ar", "body_ar", "title_en", "body_en", "visual_brief"]) {
   if (typeof draft[field] !== "string" || !draft[field].trim()) {
     throw new Error("Gemini draft is missing required field: " + field);
+  }
+}
+if (draft.sector !== sector) throw new Error("Gemini changed the assigned official sector; refusing to save this draft.");
+for (const field of ["hashtags_ar", "hashtags_en"]) {
+  if (!Array.isArray(draft[field]) || !draft[field].every(tag => typeof tag === "string")) {
+    throw new Error("Gemini draft has invalid hashtag field: " + field);
   }
 }
 

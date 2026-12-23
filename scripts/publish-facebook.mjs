@@ -75,40 +75,56 @@ if (phase === "reserve") {
   process.exit(0);
 }
 
-if (draft.status !== "publishing" || !draft.publish_attempt_id) {
-  throw new Error("Draft has no committed publishing reservation. Refusing to contact Facebook.");
+if (!["publishing", "verification_pending"].includes(draft.status) || !draft.publish_attempt_id) {
+  throw new Error("Draft has no valid committed publishing reservation. Refusing to contact Facebook.");
 }
 if (draft.publish_page_id !== pageId) {
   throw new Error("The reserved Page ID does not match META_PAGE_ID. Manual review is required.");
 }
-if (draft.facebook_post_id) {
-  throw new Error("A Facebook post ID already exists; refusing duplicate publication.");
+let postId = draft.facebook_post_id || "";
+
+// If a prior attempt created the post but verification failed, resume verification
+// without sending a second POST to Facebook.
+if (!postId) {
+  if (draft.status !== "publishing") {
+    throw new Error("Draft is not in the reserved publishing state.");
+  }
+  const message = buildMessage(draft);
+  const endpoint = `https://graph.facebook.com/${graphVersion}/${pageId}/feed`;
+  const form = new URLSearchParams({ message, access_token: pageToken });
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: form,
+    signal: AbortSignal.timeout(45000)
+  });
+  const responseText = await response.text();
+  let result;
+  try {
+    result = JSON.parse(responseText);
+  } catch {
+    throw new Error(`Facebook returned a non-JSON response (HTTP ${response.status}). Draft remains reserved; inspect the Page before retrying.`);
+  }
+
+  if (!response.ok || result.error || typeof result.id !== "string" || !result.id) {
+    const detail = (result.error?.message || `HTTP ${response.status}`).replaceAll(pageToken, "[REDACTED]");
+    throw new Error(`Facebook publication failed: ${detail}. Draft remains reserved; inspect the Page before retrying.`);
+  }
+
+  // Persist the created post ID before verification. A later retry must never POST again.
+  postId = result.id;
+  draft.facebook_post_id = postId;
+  draft.status = "verification_pending";
+  draft.facebook_post_created_at = new Date().toISOString();
+  await fs.writeFile(file, JSON.stringify(draft, null, 2) + "\n", "utf8");
+  console.log("FACEBOOK_POST_CREATED_VERIFICATION_PENDING");
+  console.log("Facebook post ID saved before verification.");
+} else if (draft.status !== "verification_pending") {
+  throw new Error("This draft already has a Facebook post ID; refusing another publication.");
 }
 
-const message = buildMessage(draft);
-const endpoint = `https://graph.facebook.com/${graphVersion}/${pageId}/feed`;
-const form = new URLSearchParams({ message, access_token: pageToken });
-const response = await fetch(endpoint, {
-  method: "POST",
-  headers: { "Content-Type": "application/x-www-form-urlencoded" },
-  body: form,
-  signal: AbortSignal.timeout(45000)
-});
-const responseText = await response.text();
-let result;
-try {
-  result = JSON.parse(responseText);
-} catch {
-  throw new Error(`Facebook returned a non-JSON response (HTTP ${response.status}). Draft remains reserved; verify the Page before retrying.`);
-}
-
-if (!response.ok || result.error || !result.id) {
-  const detail = result.error?.message || `HTTP ${response.status}`;
-  throw new Error(`Facebook publication failed: ${detail}. Draft remains reserved; do not reset it without checking the Page.`);
-}
-
-// Verify the newly-created post and retrieve Facebook's canonical permalink.
-const verifyUrl = new URL(`https://graph.facebook.com/${graphVersion}/${encodeURIComponent(result.id)}`);
+// Verify the existing/newly-created post and retrieve Facebook's canonical permalink.
+const verifyUrl = new URL(`https://graph.facebook.com/${graphVersion}/${encodeURIComponent(postId)}`);
 verifyUrl.searchParams.set("fields", "id,permalink_url");
 verifyUrl.searchParams.set("access_token", pageToken);
 const verifyResponse = await fetch(verifyUrl, { signal: AbortSignal.timeout(45000) });
@@ -119,7 +135,7 @@ try {
 } catch {
   throw new Error(`Facebook post verification returned non-JSON (HTTP ${verifyResponse.status}). Draft remains reserved; inspect the Page before retrying.`);
 }
-if (!verifyResponse.ok || verified.error || verified.id !== result.id || typeof verified.permalink_url !== "string" || !verified.permalink_url.startsWith("https://")) {
+if (!verifyResponse.ok || verified.error || verified.id !== postId || typeof verified.permalink_url !== "string" || !verified.permalink_url.startsWith("https://")) {
   const detail = (verified.error?.message || `HTTP ${verifyResponse.status}`).replaceAll(pageToken, "[REDACTED]");
   throw new Error(`Facebook post verification failed: ${detail}. Draft remains reserved; inspect the Page before retrying.`);
 }

@@ -9,6 +9,7 @@ const file=path.join('content','drafts',filename);
 if(!fs.existsSync(file))throw new Error(`Draft not found: ${filename}`);
 const draft=JSON.parse(fs.readFileSync(file,'utf8'));
 if(!draft||typeof draft!=='object'||Array.isArray(draft))throw new Error('Draft JSON must be an object.');
+if(!['pending_review','changes_requested','approved'].includes(draft.status))throw new Error(`Cannot review a draft in status '${draft.status}'. Publishing and published records are locked.`);
 draft.status=decision;
 draft.reviewed_at=new Date().toISOString();
 draft.review_note=String(process.env.REVIEW_NOTE||'').slice(0,2000);
