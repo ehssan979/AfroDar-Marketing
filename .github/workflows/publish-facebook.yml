@@ -1,0 +1,48 @@
+name: Publish approved AFRODAR Facebook draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      draft_file:
+        description: "Approved draft filename inside content/drafts"
+        required: true
+        type: string
+      confirmation:
+        description: "Confirm publication to the AFRODAR Facebook Page"
+        required: true
+        type: choice
+        options:
+          - cancel
+          - publish
+
+permissions:
+  contents: write
+
+concurrency:
+  group: afrodar-facebook-publishing
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ inputs.confirmation == 'publish' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Publish only the approved draft
+        env:
+          DRAFT_FILE: ${{ inputs.draft_file }}
+          CONFIRM_PUBLISH: ${{ inputs.confirmation }}
+          META_PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+        run: node scripts/publish-facebook.mjs
+      - name: Save Facebook publication receipt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/drafts
+          git commit -m "Record AFRODAR Facebook publication"
+          git push
