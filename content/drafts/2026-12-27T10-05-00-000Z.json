@@ -4,7 +4,7 @@
   "provider": "AFRODAR Marketing",
   "model": "approved-company-copy",
   "sector": "Engineering, Construction and Contracting",
-  "status": "approved",
+  "status": "publishing",
   "title_ar": "أفرودار | حلول الهندسة والإنشاءات والمقاولات",
   "body_ar": "تقدم شركة أفرودار للأنشطة المتعددة المحدودة حلولاً في الهندسة والإنشاءات والمقاولات، تشمل الأعمال المدنية والإنشائية، والبنية التحتية والطرق، والأعمال الكهربائية والميكانيكية، وإدارة المشاريع ومشاريع EPC. نلتزم بتقديم حلول عملية ترتكز على الجودة والسلامة والنزاهة والكفاءة، وبناء شراكات تدعم تنفيذ المشاريع وتطوير البنية التحتية.",
   "title_en": "AFRODAR | Engineering, Construction & Contracting",
@@ -32,5 +32,8 @@
   "image_generated_by": "Cloudflare Workers AI — FLUX.1 schnell",
   "image_model": "@cf/black-forest-labs/flux-1-schnell",
   "image_generated_at": "2026-12-27T08:12:55.909Z",
-  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: construction site tower crane reinforced concrete building construction engineers site photography\nSector: Engineering, Construction and Contracting\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
+  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: construction site tower crane reinforced concrete building construction engineers site photography\nSector: Engineering, Construction and Contracting\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices.",
+  "publish_attempt_id": "eca59605-c323-43b1-9dbe-63ee083e3616",
+  "publish_attempted_at": "2026-12-27T08:12:57.399Z",
+  "publish_page_id": "1481084605092136"
 }
