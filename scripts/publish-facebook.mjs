@@ -54,6 +54,13 @@ function buildMessage(item) {
 }
 
 if (phase === "reserve") {
+  // Reuse an existing reservation after a confirmed pre-publication failure.
+  if (draft.status === "publishing" && draft.publish_attempt_id && draft.publish_page_id === pageId && !draft.facebook_post_id) {
+    buildMessage(draft);
+    console.log("EXISTING_PUBLICATION_RESERVATION_REUSED");
+    console.log("Existing attempt ID retained; proceeding to publication.");
+    process.exit(0);
+  }
   if (draft.status !== "approved") {
     throw new Error(`Only approved drafts can be reserved. Current status: ${draft.status}`);
   }
