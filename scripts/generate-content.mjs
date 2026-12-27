@@ -5,7 +5,8 @@ const profile = await fs.readFile("content/company-profile.md", "utf8");
 const sectorSection = profile.split(/^## Official 12 business sectors\s*$/m)[1]?.split(/^## /m)[0] || "";
 const sectors = sectorSection.split(/\r?\n/)
   .filter(line => /^\s*\d+\.\s+/.test(line))
-  .map(line => line.replace(/^\s*\d+\.\s+/, "").trim());
+  .map(line => line.replace(/^\s*\d+\.\s+/, "").trim())
+  .map(line => line.match(/^\*\*(.*?)\*\*/)?.[1]?.trim() || line);
 
 const incomplete =
   !sectorSection ||
