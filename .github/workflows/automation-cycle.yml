@@ -2,8 +2,8 @@ name: AFRODAR fully automated 48-hour Facebook cycle
 
 on:
   schedule:
-    # Run daily; generate-content enforces the 48-hour interval.
-    - cron: "15 7 * * *"
+    # Check every six hours; the generator enforces a minimum 48-hour interval.
+    - cron: "15 1,7,13,19 * * *"
   workflow_dispatch:
 
 permissions:
@@ -26,9 +26,6 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install image processing dependency
-        run: npm install --no-save sharp
-
       - name: Generate bilingual content when the 48-hour interval is due
         id: generate
         env:
@@ -45,6 +42,10 @@ jobs:
             echo "draft_file=" >> "$GITHUB_OUTPUT"
             echo "No new draft is due; ending this cycle without publishing."
           fi
+
+      - name: Install image processing dependency
+        if: ${{ steps.generate.outputs.draft_file != '' }}
+        run: npm install --no-save sharp
 
       - name: Automatically approve this newly generated draft
         if: ${{ steps.generate.outputs.draft_file != '' }}
