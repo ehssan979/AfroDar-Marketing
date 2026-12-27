@@ -2,3 +2,7 @@ name = "afrodar-messenger-replies"
 main = "cloudflare/messenger-worker.js"
 compatibility_date = "2026-12-27"
 workers_dev = true
+
+[[kv_namespaces]]
+binding = "MESSENGER_EVENTS"
+id = "REPLACE_WITH_MESSENGER_KV_NAMESPACE_ID"
