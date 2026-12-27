@@ -27,3 +27,12 @@
 
 ## الخصوصية والأمان
 راجع `privacy-policy.html` و`data-deletion.html` و`terms-of-service.html`. لا تحفظ بيانات اعتماد المستخدمين أو رموز Meta في الواجهة الأمامية.
+
+## AFRODAR Messenger auto-reply (Cloudflare Worker)
+- Endpoint: `https://afrodar-messenger-replies.<your-workers-subdomain>.workers.dev/webhook`.
+- Deploy with `Deploy AFRODAR Messenger auto-reply` after adding GitHub secrets `CLOUDFLARE_WORKERS_API_TOKEN`, `META_APP_SECRET`, and `META_VERIFY_TOKEN`.
+- Create a Cloudflare Workers KV namespace named `MESSENGER_EVENTS`, then bind it to this Worker with the same variable name. The binding is required for webhook event de-duplication.
+- In Meta App Dashboard, configure Webhooks for the Page object, callback URL above, and the exact verify token; subscribe to `messages`. The app needs `pages_messaging` and `pages_manage_metadata`, and the Page must be subscribed to the app.
+- The Page access token must have the `MESSAGING` task and `pages_messaging` permission. Public use requires relevant Meta App Review / access level. Development-mode testing is limited to app-role users.
+- The Worker replies only to inbound user messages, ignores echoes, verifies Meta request signatures, and deduplicates message IDs. Replies use Gemini and the approved company profile. It does not send unsolicited marketing messages.
+- Messenger replies are subject to Meta's Standard Messaging Window (normally 24 hours after a person messages the Page).

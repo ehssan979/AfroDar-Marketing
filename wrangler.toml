@@ -1,0 +1,4 @@
+name = "afrodar-messenger-replies"
+main = "cloudflare/messenger-worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = true

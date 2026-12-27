@@ -1,0 +1,40 @@
+name: Deploy AFRODAR Messenger auto-reply
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/messenger-worker.js"
+      - "wrangler.toml"
+      - ".github/workflows/deploy-messenger-worker.yml"
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Deploy Cloudflare Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+      - name: Configure Worker secrets
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+          VERIFY_TOKEN: ${{ secrets.META_VERIFY_TOKEN }}
+        run: |
+          set -euo pipefail
+          for name in PAGE_ACCESS_TOKEN PAGE_ID GEMINI_API_KEY META_APP_SECRET VERIFY_TOKEN; do
+            if [ -z "${!name:-}" ]; then echo "Missing required GitHub secret: $name"; exit 1; fi
+            printf '%s' "${!name}" | npx --yes wrangler@4 secret put "$name" --name afrodar-messenger-replies
+          done
