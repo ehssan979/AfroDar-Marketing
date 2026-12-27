@@ -85,6 +85,9 @@ if (phase === "reserve") {
 if (!["publishing", "verification_pending"].includes(draft.status) || !draft.publish_attempt_id) {
   throw new Error("Draft has no valid committed publishing reservation. Refusing to contact Facebook.");
 }
+if (!draft.image_file) {
+  throw new Error("Image is required for AFRODAR Facebook posts. Draft was not sent; add image_file and retry after review.");
+}
 if (draft.publish_page_id !== pageId) {
   throw new Error("The reserved Page ID does not match META_PAGE_ID. Manual review is required.");
 }
