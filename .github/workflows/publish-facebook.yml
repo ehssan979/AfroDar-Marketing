@@ -38,9 +38,11 @@ jobs:
       - name: Install image processing dependency
         run: npm install --no-save sharp
 
-      - name: Find and prepare a licensed real sector photograph with Wikimedia Commons
+      - name: Generate a photorealistic sector image with Cloudflare FLUX.1 schnell
         env:
           DRAFT_FILE: ${{ inputs.draft_file }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/generate-image.mjs
 
       - name: Commit generated image and draft metadata before publication

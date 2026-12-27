@@ -1,64 +1,97 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 
 const filename = process.env.DRAFT_FILE || "";
-if (!/^[0-9A-Za-zT._-]+\.json$/.test(filename) || filename.includes("..")) throw new Error("Invalid draft filename.");
+if (!/^[0-9A-Za-zT._-]+\.json$/.test(filename) || filename.includes("..")) {
+  throw new Error("Invalid draft filename.");
+}
+
+const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+if (!accountId || !apiToken) {
+  throw new Error("Missing CLOUDFLARE_ACCOUNT_ID or CLOUDFLARE_API_TOKEN GitHub secret.");
+}
+
 const draftPath = path.join("content", "drafts", filename);
 const draft = JSON.parse(await fs.readFile(draftPath, "utf8"));
 if (draft.status !== "approved") throw new Error("Only approved drafts can receive media.");
+
 if (draft.image_file) {
-  try { await fs.access(draft.image_file); console.log("IMAGE_ALREADY_PRESENT: " + draft.image_file); process.exit(0); } catch {}
+  try {
+    await fs.access(draft.image_file);
+    console.log("IMAGE_ALREADY_PRESENT: " + draft.image_file);
+    process.exit(0);
+  } catch {}
 }
 
-const query = draft.image_search_query || "construction site tower crane building under construction";
-const api = new URL("https://commons.wikimedia.org/w/api.php");
-api.searchParams.set("action", "query");
-api.searchParams.set("generator", "search");
-api.searchParams.set("gsrsearch", query + " filetype:bitmap");
-api.searchParams.set("gsrnamespace", "6");
-api.searchParams.set("gsrlimit", "20");
-api.searchParams.set("prop", "imageinfo");
-api.searchParams.set("iiprop", "url|size|mime|extmetadata");
-api.searchParams.set("iiurlwidth", "1800");
-api.searchParams.set("format", "json");
-api.searchParams.set("origin", "*");
-const response = await fetch(api, { headers: { "User-Agent": "AFRODAR-MarketingBot/1.0 (corporate social publishing; contact: ehssan.979@gmail.com)" }, signal: AbortSignal.timeout(45000) });
-if (!response.ok) throw new Error("Wikimedia Commons search failed: HTTP " + response.status);
-const data = await response.json();
-const pages = Object.values(data.query?.pages || {});
-const usable = pages.filter(p => {
-  const i = p.imageinfo?.[0], m = i?.mime || "";
-  const ext = i?.extmetadata || {};
-  const license = (ext.LicenseShortName?.value || "").toLowerCase();
-  const title = (p.title || "").toLowerCase();
-  return i && (m === "image/jpeg" || m === "image/png") && i.width >= 1200 && i.height >= 800 &&
-    (license.includes("cc") || license.includes("public domain") || license.includes("pd")) &&
-    !/(diagram|drawing|map|logo|icon|illustration|scheme|plan view)/i.test(title);
+const visualBrief = String(draft.image_prompt || draft.visual_brief || draft.image_search_query || "").trim();
+if (!visualBrief) throw new Error("Draft has no visual_brief/image_prompt; refusing to generate a generic image.");
+
+const prompt = [
+  "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.",
+  "Subject and scene: " + visualBrief,
+  "Sector: " + String(draft.sector || "Engineering, Construction and Contracting"),
+  "Visual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.",
+  "Composition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.",
+  "Authenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.",
+  "Avoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
+].join("\n");
+
+const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
+const response = await fetch(endpoint, {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${apiToken}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ prompt, steps: 8 }),
+  signal: AbortSignal.timeout(180000)
 });
-if (!usable.length) throw new Error("No suitably licensed high-resolution construction photograph found on Wikimedia Commons. Refusing to publish without an image.");
-const chosen = usable.sort((a,b) => (b.imageinfo[0].width*b.imageinfo[0].height)-(a.imageinfo[0].width*a.imageinfo[0].height))[0];
-const info = chosen.imageinfo[0], meta = info.extmetadata || {};
-const fileUrl = info.thumburl || info.url;
-const imageResponse = await fetch(fileUrl, { headers: { "User-Agent": "AFRODAR-MarketingBot/1.0" }, signal: AbortSignal.timeout(90000) });
-if (!imageResponse.ok) throw new Error("Could not download selected Commons photo.");
-const bytes = Buffer.from(await imageResponse.arrayBuffer());
-if (bytes.length < 50000) throw new Error("Downloaded image is unexpectedly small.");
+
+const raw = await response.text();
+if (!response.ok) {
+  throw new Error(`Cloudflare Workers AI failed: HTTP ${response.status}: ${raw.slice(0, 1200)}`);
+}
+
+let payload;
+try { payload = JSON.parse(raw); }
+catch { throw new Error("Cloudflare returned a non-JSON response."); }
+
+const base64 = payload.result?.image;
+if (payload.success === false || typeof base64 !== "string" || base64.length < 1000) {
+  throw new Error("Cloudflare response did not contain a valid generated image: " + raw.slice(0, 1200));
+}
+
+const bytes = Buffer.from(base64, "base64");
+if (bytes.length < 50000) throw new Error("Generated image is unexpectedly small.");
+const metadata = await sharp(bytes).metadata();
+if (!metadata.width || !metadata.height || !["jpeg", "png", "webp"].includes(metadata.format)) {
+  throw new Error("Cloudflare returned an unsupported or invalid image.");
+}
+
 const outputDir = "assets/generated";
 await fs.mkdir(outputDir, { recursive: true });
 const imagePath = path.join(outputDir, filename.replace(/\.json$/, ".jpg"));
-const sharpModule = await import("sharp");
-const sharp = sharpModule.default;
-await sharp(bytes).rotate().resize(1200, 1500, { fit: "cover", position: "attention" }).jpeg({ quality: 88, mozjpeg: true }).toFile(imagePath);
+await sharp(bytes)
+  .rotate()
+  .resize(1200, 1500, { fit: "cover", position: "attention" })
+  .jpeg({ quality: 90, mozjpeg: true })
+  .toFile(imagePath);
+
 draft.image_file = imagePath;
 draft.image_type = "image/jpeg";
-draft.image_generated_by = "Wikimedia Commons";
-draft.image_source_url = info.descriptionurl || info.url;
-draft.image_source_title = chosen.title;
-draft.image_license = meta.LicenseShortName?.value || "See source page";
-draft.image_license_url = meta.LicenseUrl?.value || "";
-draft.image_attribution = meta.Artist?.value || meta.Credit?.value || "Wikimedia Commons contributor";
+draft.image_generated_by = "Cloudflare Workers AI — FLUX.1 schnell";
+draft.image_model = "@cf/black-forest-labs/flux-1-schnell";
 draft.image_generated_at = new Date().toISOString();
+draft.image_prompt_used = prompt;
+delete draft.image_source_url;
+delete draft.image_source_title;
+delete draft.image_license;
+delete draft.image_license_url;
+delete draft.image_attribution;
+
 await fs.writeFile(draftPath, JSON.stringify(draft, null, 2) + "\n", "utf8");
-console.log("LICENSED_PHOTO_DOWNLOADED: " + imagePath);
-console.log("SOURCE: " + draft.image_source_url);
-console.log("LICENSE: " + draft.image_license);
+console.log("AI_IMAGE_GENERATED: " + imagePath);
+console.log("MODEL: @cf/black-forest-labs/flux-1-schnell");
+console.log(`IMAGE_DIMENSIONS: ${metadata.width}x${metadata.height}`);
