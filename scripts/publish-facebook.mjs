@@ -97,14 +97,34 @@ if (!postId) {
     throw new Error("Draft is not in the reserved publishing state.");
   }
   const message = buildMessage(draft);
-  const endpoint = `https://graph.facebook.com/${graphVersion}/${pageId}/feed`;
-  const form = new URLSearchParams({ message, access_token: pageToken });
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: form,
-    signal: AbortSignal.timeout(45000)
-  });
+  let endpoint;
+  let response;
+  if (draft.image_file) {
+    const imagePath = path.resolve(draft.image_file);
+    const root = path.resolve("content/drafts");
+    const repoRoot = path.resolve(".");
+    if (!imagePath.startsWith(repoRoot + path.sep)) throw new Error("Image path must remain inside the repository.");
+    const imageBytes = await fs.readFile(imagePath);
+    const sharpModule = await import("sharp");
+    const sharp = sharpModule.default;
+    const pngBytes = await sharp(imageBytes, { density: 160 }).png().toBuffer();
+    const form = new FormData();
+    form.set("caption", message);
+    form.set("published", "true");
+    form.set("access_token", pageToken);
+    form.set("source", new Blob([pngBytes], { type: "image/png" }), "afrodar-post.png");
+    endpoint = `https://graph.facebook.com/${graphVersion}/${pageId}/photos`;
+    response = await fetch(endpoint, { method: "POST", body: form, signal: AbortSignal.timeout(90000) });
+  } else {
+    endpoint = `https://graph.facebook.com/${graphVersion}/${pageId}/feed`;
+    const form = new URLSearchParams({ message, access_token: pageToken });
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+      signal: AbortSignal.timeout(45000)
+    });
+  }
   const responseText = await response.text();
   let result;
   try {
@@ -119,7 +139,8 @@ if (!postId) {
   }
 
   // Persist the created post ID before verification. A later retry must never POST again.
-  postId = result.id;
+  postId = typeof result.post_id === "string" && result.post_id ? result.post_id : result.id;
+  if (draft.image_file) draft.facebook_photo_id = result.id;
   draft.facebook_post_id = postId;
   draft.status = "verification_pending";
   draft.facebook_post_created_at = new Date().toISOString();
@@ -145,6 +166,26 @@ try {
 if (!verifyResponse.ok || verified.error || verified.id !== postId || typeof verified.permalink_url !== "string" || !verified.permalink_url.startsWith("https://")) {
   const detail = (verified.error?.message || `HTTP ${verifyResponse.status}`).replaceAll(pageToken, "[REDACTED]");
   throw new Error(`Facebook post verification failed: ${detail}. Draft remains reserved; inspect the Page before retrying.`);
+}
+
+// For image-backed drafts, independently verify the uploaded Page photo object.
+// This prevents a text-only feed post from being marked published by mistake.
+if (draft.image_file) {
+  if (!draft.facebook_photo_id) throw new Error("Facebook returned no photo ID; image publication cannot be verified.");
+  const photoUrl = new URL(`https://graph.facebook.com/${graphVersion}/${encodeURIComponent(draft.facebook_photo_id)}`);
+  photoUrl.searchParams.set("fields", "id,link");
+  photoUrl.searchParams.set("access_token", pageToken);
+  const photoResponse = await fetch(photoUrl, { signal: AbortSignal.timeout(45000) });
+  const photoText = await photoResponse.text();
+  let photo;
+  try { photo = JSON.parse(photoText); } catch {
+    throw new Error(`Facebook photo verification returned non-JSON (HTTP ${photoResponse.status}). Draft remains pending verification.`);
+  }
+  if (!photoResponse.ok || photo.error || photo.id !== draft.facebook_photo_id) {
+    const detail = (photo.error?.message || `HTTP ${photoResponse.status}`).replaceAll(pageToken, "[REDACTED]");
+    throw new Error(`Facebook photo verification failed: ${detail}. Draft remains pending verification.`);
+  }
+  draft.facebook_photo_verified_at = new Date().toISOString();
 }
 
 draft.status = "published";

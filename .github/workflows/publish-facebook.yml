@@ -35,6 +35,9 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Install image processing dependency
+        run: npm install --no-save sharp
+
       - name: Reserve the approved draft before contacting Facebook
         env:
           DRAFT_FILE: ${{ inputs.draft_file }}
