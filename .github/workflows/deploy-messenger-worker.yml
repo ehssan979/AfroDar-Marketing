@@ -40,3 +40,14 @@ jobs:
           for name in PAGE_ACCESS_TOKEN PAGE_ID GEMINI_API_KEY META_APP_SECRET VERIFY_TOKEN; do
             printf '%s' "${!name}" | npx --yes wrangler@4 secret put "$name" --name afrodar-messenger-replies
           done
+
+      - name: Subscribe the AFRODAR Page to Messenger message events
+        shell: bash
+        env:
+          PAGE_ACCESS_TOKEN: ${{ secrets.META_PAGE_ACCESS_TOKEN }}
+          PAGE_ID: ${{ secrets.META_PAGE_ID }}
+        run: |
+          set -euo pipefail
+          RESPONSE="$(curl --silent --show-error --get --data-urlencode "subscribed_fields=messages" --data-urlencode "access_token=$PAGE_ACCESS_TOKEN" "https://graph.facebook.com/v27.0/$PAGE_ID/subscribed_apps")"
+          echo "$RESPONSE" | jq -e '.success == true or .success == "true"' >/dev/null || { echo "Meta did not subscribe the Page. Check pages_messaging, pages_manage_metadata, and the Page MESSAGING task."; exit 1; }
+          echo "PAGE_MESSENGER_WEBHOOK_SUBSCRIPTION=success"
