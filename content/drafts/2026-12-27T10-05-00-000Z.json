@@ -26,5 +26,11 @@
   "factual_basis": "Approved AFRODAR company profile and official engineering, construction and contracting sector. No project claims or invented credentials.",
   "reviewed_at": "2026-12-27T10:05:00.000Z",
   "review_note": "User authorized a new duplicate engineering and construction post with a realistic generated photo; retain the prior text-only and illustrated posts.",
-  "image_search_query": "construction site tower crane reinforced concrete building construction engineers site photography"
+  "image_search_query": "construction site tower crane reinforced concrete building construction engineers site photography",
+  "image_file": "assets/generated/2026-12-27T10-05-00-000Z.jpg",
+  "image_type": "image/jpeg",
+  "image_generated_by": "Cloudflare Workers AI — FLUX.1 schnell",
+  "image_model": "@cf/black-forest-labs/flux-1-schnell",
+  "image_generated_at": "2026-12-27T08:12:55.909Z",
+  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: construction site tower crane reinforced concrete building construction engineers site photography\nSector: Engineering, Construction and Contracting\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
 }
