@@ -48,7 +48,7 @@ const sector = sectors[(previousIndex + 1 + sectors.length) % sectors.length];
 
 const prompt = "You are the bilingual corporate marketing writer for AFRODAR FOR MULTI ACTIVITIES CO. LTD.\n" +
 "Create one publication-ready DRAFT for the official sector: " + sector + ".\n" +
-"Return ONLY valid JSON with these keys: sector, title_ar, body_ar, title_en, body_en, visual_brief, hashtags_ar, hashtags_en, factual_basis.\n" +
+"Return ONLY valid JSON with these keys: title_ar, body_ar, title_en, body_en, visual_brief, hashtags_ar, hashtags_en, factual_basis. Do NOT return a sector field; the application assigns the official sector.\n" +
 "Write natural professional Arabic and English suitable for Facebook.\n" +
 "Use only facts in the approved company profile below. Do not invent projects, customers, statistics, certifications, locations, awards, contact details, or capabilities.\n" +
 "Do not add any sector outside the official twelve. Do not describe procurement as a department or sector.\n" +
@@ -120,7 +120,7 @@ for (const field of ["title_ar", "body_ar", "title_en", "body_en", "visual_brief
     throw new Error("Gemini draft is missing required field: " + field);
   }
 }
-if (draft.sector !== sector) throw new Error("Gemini changed the assigned official sector; refusing to save this draft.");
+if (Object.hasOwn(draft, "sector")) delete draft.sector; // Ignore model-provided sector labels; use the locally assigned official sector.
 for (const field of ["hashtags_ar", "hashtags_en"]) {
   if (!Array.isArray(draft[field]) || !draft[field].every(tag => typeof tag === "string")) {
     throw new Error("Gemini draft has invalid hashtag field: " + field);
@@ -133,9 +133,9 @@ const record = {
   created_at: createdAt,
   provider: "Google Gemini API",
   model: selectedModel,
-  sector,
   status: "pending_review",
-  ...draft
+  ...draft,
+  sector // Assign after spreading model output so the official sector cannot be overwritten.
 };
 const filename = createdAt.replace(/[:.]/g, "-") + ".json";
 await fs.writeFile(path.join(outputDir, filename), JSON.stringify(record, null, 2) + "\n", "utf8");
