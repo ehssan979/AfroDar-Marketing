@@ -9,10 +9,22 @@
   "body_ar": "تقدم شركة أفرودار للأنشطة المتعددة المحدودة حلولاً في الهندسة والإنشاءات والمقاولات، تشمل الأعمال المدنية والإنشائية، والبنية التحتية والطرق، والأعمال الكهربائية والميكانيكية، وإدارة المشاريع ومشاريع EPC. نلتزم بتقديم حلول عملية ترتكز على الجودة والسلامة والنزاهة والكفاءة، وبناء شراكات تدعم تنفيذ المشاريع وتطوير البنية التحتية.",
   "title_en": "AFRODAR | Engineering, Construction & Contracting",
   "body_en": "AFRODAR FOR MULTI ACTIVITIES CO. LTD. provides engineering, construction and contracting solutions across civil and structural works, infrastructure and roads, electrical and mechanical works, project management and EPC projects. Our approach is grounded in quality, safety, integrity and efficiency, building partnerships that support project delivery and infrastructure development.",
-  "image_prompt": "Create a premium photorealistic corporate editorial photograph for a Sudanese engineering and construction company. Show a real active modern building construction site with a partially completed multi-storey reinforced-concrete structure, tower crane, realistic construction equipment and a small number of engineers wearing proper PPE reviewing blueprints in the foreground. Natural warm early-morning light, credible engineering details, professional architectural photography, documentary realism, high dynamic range, refined composition, navy-blue and subtle gold visual accents only in small safety or design details. Portrait 4:5 composition. The scene must look like an authentic photograph, not an illustration, not 3D art, not a cartoon, not a vector graphic. Absolutely no text, no letters, no logos, no watermarks, no fake signage, no invented company marks.",
-  "hashtags_ar": ["#أفرودار", "#الهندسة", "#الإنشاءات", "#البنية_التحتية", "#المقاولات"],
-  "hashtags_en": ["#AFRODAR", "#Engineering", "#Construction", "#Infrastructure", "#Contracting"],
+  "hashtags_ar": [
+    "#أفرودار",
+    "#الهندسة",
+    "#الإنشاءات",
+    "#البنية_التحتية",
+    "#المقاولات"
+  ],
+  "hashtags_en": [
+    "#AFRODAR",
+    "#Engineering",
+    "#Construction",
+    "#Infrastructure",
+    "#Contracting"
+  ],
   "factual_basis": "Approved AFRODAR company profile and official engineering, construction and contracting sector. No project claims or invented credentials.",
   "reviewed_at": "2026-12-27T10:05:00.000Z",
-  "review_note": "User authorized a new duplicate engineering and construction post with a realistic generated photo; retain the prior text-only and illustrated posts."
+  "review_note": "User authorized a new duplicate engineering and construction post with a realistic generated photo; retain the prior text-only and illustrated posts.",
+  "image_search_query": "construction site tower crane reinforced concrete building construction engineers site photography"
 }

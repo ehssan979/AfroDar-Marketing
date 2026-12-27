@@ -38,12 +38,10 @@ jobs:
       - name: Install image processing dependency
         run: npm install --no-save sharp
 
-      - name: Generate realistic sector image with Gemini
+      - name: Find and prepare a licensed real sector photograph with Wikimedia Commons
         env:
           DRAFT_FILE: ${{ inputs.draft_file }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_IMAGE_MODEL: gemini-2.5-flash-image
-        run: node scripts/generate-image.mjs
+                  run: node scripts/generate-image.mjs
 
       - name: Commit generated image and draft metadata before publication
         env:
