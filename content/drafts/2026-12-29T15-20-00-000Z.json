@@ -10,7 +10,25 @@
   "title_en": "AFRODAR | IT, Networks & Digital Solutions",
   "body_en": "AFRODAR FOR MULTI ACTIVITIES CO. LTD. supports organizations across information technology, networks and digital solutions, with capabilities spanning network infrastructure, systems connectivity, technical services and digital transformation aligned with business needs. We focus on reliable, scalable technology environments that strengthen operational efficiency and business continuity.\n\nBuilding Infrastructure. Powering Connectivity. Enabling Growth.\n\n#AFRODAR #InformationTechnology #Networks #DigitalSolutions #DigitalTransformation",
   "visual_brief": "Photorealistic corporate editorial photograph of IT and network professionals in a modern data center, examining network infrastructure and server racks, natural realistic lighting, professional attire, clean organized environment, documentary corporate photography, no company logos, no text or watermark.",
-  "hashtags_ar": ["#أفرودار", "#تقنية_المعلومات", "#الشبكات", "#الحلول_الرقمية", "#التحول_الرقمي"],
-  "hashtags_en": ["#AFRODAR", "#InformationTechnology", "#Networks", "#DigitalSolutions", "#DigitalTransformation"],
-  "factual_basis": "AFRODAR official sector description: Information Technology, Networks and Digital Solutions; avoids specific client, project or product claims."
+  "hashtags_ar": [
+    "#أفرودار",
+    "#تقنية_المعلومات",
+    "#الشبكات",
+    "#الحلول_الرقمية",
+    "#التحول_الرقمي"
+  ],
+  "hashtags_en": [
+    "#AFRODAR",
+    "#InformationTechnology",
+    "#Networks",
+    "#DigitalSolutions",
+    "#DigitalTransformation"
+  ],
+  "factual_basis": "AFRODAR official sector description: Information Technology, Networks and Digital Solutions; avoids specific client, project or product claims.",
+  "image_file": "assets/generated/2026-12-29T15-20-00-000Z.jpg",
+  "image_type": "image/jpeg",
+  "image_generated_by": "Cloudflare Workers AI — FLUX.1 schnell",
+  "image_model": "@cf/black-forest-labs/flux-1-schnell",
+  "image_generated_at": "2026-12-29T14:13:53.357Z",
+  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: Photorealistic corporate editorial photograph of IT and network professionals in a modern data center, examining network infrastructure and server racks, natural realistic lighting, professional attire, clean organized environment, documentary corporate photography, no company logos, no text or watermark.\nSector: Information Technology, Networks and Digital Solutions\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
 }
