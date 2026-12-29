@@ -4,7 +4,7 @@
   "provider": "ChatGPT-assisted corporate copy",
   "model": "human-directed",
   "sector": "Information Technology, Networks and Digital Solutions",
-  "status": "approved",
+  "status": "publishing",
   "title_ar": "أفرودار | تقنية المعلومات والشبكات والحلول الرقمية",
   "body_ar": "تدعم أفرودار للأنشطة المتعددة المحدودة المؤسسات في مجال تقنية المعلومات والشبكات والحلول الرقمية، من خلال توفير حلول البنية التحتية للشبكات، وربط الأنظمة، والخدمات التقنية، ودعم التحول الرقمي بما يتوافق مع احتياجات الأعمال. نركز على بناء بيئات تقنية موثوقة وقابلة للتطوير، وتعزيز كفاءة التشغيل واستمرارية الأعمال.\n\nنبني البنية التحتية، ونمكّن الاتصال، ونصنع فرص النمو.\n\n#أفرودار #تقنية_المعلومات #الشبكات #الحلول_الرقمية #التحول_الرقمي",
   "title_en": "AFRODAR | IT, Networks & Digital Solutions",
@@ -30,5 +30,8 @@
   "image_generated_by": "Cloudflare Workers AI — FLUX.1 schnell",
   "image_model": "@cf/black-forest-labs/flux-1-schnell",
   "image_generated_at": "2026-12-29T14:13:53.357Z",
-  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: Photorealistic corporate editorial photograph of IT and network professionals in a modern data center, examining network infrastructure and server racks, natural realistic lighting, professional attire, clean organized environment, documentary corporate photography, no company logos, no text or watermark.\nSector: Information Technology, Networks and Digital Solutions\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
+  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: Photorealistic corporate editorial photograph of IT and network professionals in a modern data center, examining network infrastructure and server racks, natural realistic lighting, professional attire, clean organized environment, documentary corporate photography, no company logos, no text or watermark.\nSector: Information Technology, Networks and Digital Solutions\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices.",
+  "publish_attempt_id": "3e95faeb-1ab6-4a63-b8e8-1dc658de9e43",
+  "publish_attempted_at": "2026-12-29T14:13:54.993Z",
+  "publish_page_id": "1481084605092136"
 }
