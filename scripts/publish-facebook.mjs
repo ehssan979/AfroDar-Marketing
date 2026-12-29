@@ -85,6 +85,23 @@ if (phase === "reserve") {
 if (!["publishing", "verification_pending"].includes(draft.status) || !draft.publish_attempt_id) {
   throw new Error("Draft has no valid committed publishing reservation. Refusing to contact Facebook.");
 }
+
+// Guard against accidentally storing a User Access Token where a Page token is required.
+const identityUrl = new URL(`https://graph.facebook.com/${graphVersion}/me`);
+identityUrl.searchParams.set("fields", "id,name");
+identityUrl.searchParams.set("access_token", pageToken);
+const identityResponse = await fetch(identityUrl, { signal: AbortSignal.timeout(30000) });
+const identityText = await identityResponse.text();
+let identity;
+try { identity = JSON.parse(identityText); }
+catch { throw new Error(`Token identity check returned non-JSON (HTTP ${identityResponse.status}).`); }
+if (!identityResponse.ok || identity.error || identity.id !== pageId) {
+  const safeIdentity = typeof identity.id === "string" ? identity.id : "unknown";
+  const safeName = typeof identity.name === "string" ? identity.name : "unknown";
+  throw new Error(`META_PAGE_ACCESS_TOKEN is not verified as the target Page token. /me returned id=${safeIdentity}, name=${safeName}; expected Page ID=${pageId}. Obtain the Page Access Token for the AFRODAR Page from /me/accounts and replace the GitHub secret. No publish request was sent.`);
+}
+console.log("PAGE_TOKEN_IDENTITY_VERIFIED: " + identity.name + " (" + identity.id + ")");
+
 if (!draft.image_file) {
   throw new Error("Image is required for AFRODAR Facebook posts. Draft was not sent; add image_file and retry after review.");
 }
