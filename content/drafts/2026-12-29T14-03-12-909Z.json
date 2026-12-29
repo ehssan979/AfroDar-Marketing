@@ -24,5 +24,11 @@
     "#ProjectManagement",
     "#EPC"
   ],
-  "factual_basis": "Official AFRODAR company profile and its Engineering, Construction and Contracting sector; no specific project or client claims."
+  "factual_basis": "Official AFRODAR company profile and its Engineering, Construction and Contracting sector; no specific project or client claims.",
+  "image_file": "assets/generated/2026-12-29T14-03-12-909Z.jpg",
+  "image_type": "image/jpeg",
+  "image_generated_by": "Cloudflare Workers AI — FLUX.1 schnell",
+  "image_model": "@cf/black-forest-labs/flux-1-schnell",
+  "image_generated_at": "2026-12-29T14:03:52.271Z",
+  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: Photorealistic corporate editorial photograph of a real-looking civil engineering and infrastructure construction site in daylight, professional engineers in safety helmets reviewing technical blueprints beside structural works, natural documentary photography, realistic proportions and materials, clean composition, no visible company logos, no text or watermark.\nSector: Engineering, Construction and Contracting\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
 }
