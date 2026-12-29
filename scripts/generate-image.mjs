@@ -15,15 +15,17 @@ if (!accountId || !apiToken) {
 
 const draftPath = path.join("content", "drafts", filename);
 const draft = JSON.parse(await fs.readFile(draftPath, "utf8"));
-if (draft.status !== "approved") throw new Error("Only approved drafts can receive media.");
 
-if (draft.image_file) {
+// Safe retries: a reserved draft with its image already generated must skip
+// media generation and continue to the publication/verification stages.
+if (draft.image_file && ["approved", "publishing", "verification_pending"].includes(draft.status)) {
   try {
     await fs.access(draft.image_file);
     console.log("IMAGE_ALREADY_PRESENT: " + draft.image_file);
     process.exit(0);
   } catch {}
 }
+if (draft.status !== "approved") throw new Error("Only approved drafts can receive new media.");
 
 const visualBrief = String(draft.image_prompt || draft.visual_brief || draft.image_search_query || "").trim();
 if (!visualBrief) throw new Error("Draft has no visual_brief/image_prompt; refusing to generate a generic image.");
