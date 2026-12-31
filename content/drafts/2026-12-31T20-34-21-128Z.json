@@ -26,9 +26,12 @@
   "factual_basis": "Derived directly from AFRODAR approved profile covering the Engineering, Construction and Contracting sector scope (civil and structural works, roads and infrastructure, electrical and mechanical works, rehabilitation and maintenance, project management, and EPC projects) and core business principles.",
   "sector": "Engineering, Construction and Contracting",
   "image_prompt": "A professional and realistic concept image showing modern architectural blueprints alongside civil engineering structures, highlighting structural works and infrastructure development.",
-  "image_generated_by": null,
-  "image_file": null,
-  "image_type": null,
+  "image_generated_by": "Cloudflare Workers AI — FLUX.1 schnell",
+  "image_file": "assets/generated/2026-12-31T20-34-21-128Z.jpg",
+  "image_type": "image/jpeg",
   "reviewed_at": "2026-12-31T20:34:22.914Z",
-  "review_note": "Automatically approved by the scheduled AFRODAR 48-hour publishing policy. Content is restricted to the approved company profile; illustrative AI media only."
+  "review_note": "Automatically approved by the scheduled AFRODAR 48-hour publishing policy. Content is restricted to the approved company profile; illustrative AI media only.",
+  "image_model": "@cf/black-forest-labs/flux-1-schnell",
+  "image_generated_at": "2026-12-31T20:34:27.827Z",
+  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: A professional and realistic concept image showing modern architectural blueprints alongside civil engineering structures, highlighting structural works and infrastructure development.\nSector: Engineering, Construction and Contracting\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
 }
