@@ -1,0 +1,34 @@
+{
+  "id": "2026-12-31T20-34-21-128Z",
+  "created_at": "2026-12-31T20:34:21.128Z",
+  "provider": "Google Gemini API",
+  "model": "gemini-3.5-flash-lite",
+  "status": "approved",
+  "title_ar": "شركة أفرودار للأنشطة المتعددة المحدودة - قسم الهندسة والإنشاءات والمقاولات",
+  "body_ar": "تلتزم شركة أفرودار للأنشطة المتعددة المحدودة بتقديم حلول متكاملة في قطاع الهندسة والإنشاءات والمقاولات، مستندةً إلى قدراتنا الفنية والهندسية والإدارية. يشمل نطاق عملنا في هذا القطاع الأعمال المدنية والإنشائية، الطرق والبنية التحتية، الأعمال الكهربائية والميكانيكية، أعمال التأهيل والصيانة، بالإضافة إلى إدارة المشاريع ومشاريع تسليم المفتاح (EPC). نعمل من خلال الجمع بين الخبرات المتخصصة والشراكات الاستراتيجية لضمان تقديم حلول عملية تلبي متطلبات المشاريع والعملاء وفق أعلى معايير الجودة والكفاءة والمسؤولية المهنية.",
+  "title_en": "AFRODAR FOR MULTI ACTIVITIES CO. LTD. - Engineering, Construction and Contracting",
+  "body_en": "AFRODAR FOR MULTI ACTIVITIES CO. LTD. is committed to delivering integrated solutions within the Engineering, Construction and Contracting sector, leveraging our technical, engineering, and management capabilities. Our scope within this sector encompasses civil and structural works, roads and infrastructure, electrical and mechanical works, rehabilitation and maintenance, as well as project management and EPC projects. By combining specialized expertise and strategic partnerships, we coordinate practical solutions tailored to project requirements and client needs, upholding principles of quality, efficiency, and professional responsibility.",
+  "visual_brief": "A professional and realistic concept image showing modern architectural blueprints alongside civil engineering structures, highlighting structural works and infrastructure development.",
+  "hashtags_ar": [
+    "#أفرودار",
+    "#الهندسة_والإنشاءات",
+    "#المقاولات",
+    "#البنية_التحتية",
+    "#إدارة_المشاريع"
+  ],
+  "hashtags_en": [
+    "#AFRODAR",
+    "#EngineeringAndConstruction",
+    "#Contracting",
+    "#Infrastructure",
+    "#ProjectManagement"
+  ],
+  "factual_basis": "Derived directly from AFRODAR approved profile covering the Engineering, Construction and Contracting sector scope (civil and structural works, roads and infrastructure, electrical and mechanical works, rehabilitation and maintenance, project management, and EPC projects) and core business principles.",
+  "sector": "Engineering, Construction and Contracting",
+  "image_prompt": "A professional and realistic concept image showing modern architectural blueprints alongside civil engineering structures, highlighting structural works and infrastructure development.",
+  "image_generated_by": null,
+  "image_file": null,
+  "image_type": null,
+  "reviewed_at": "2026-12-31T20:34:22.914Z",
+  "review_note": "Automatically approved by the scheduled AFRODAR 48-hour publishing policy. Content is restricted to the approved company profile; illustrative AI media only."
+}
