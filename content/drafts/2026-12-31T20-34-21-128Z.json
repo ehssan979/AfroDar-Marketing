@@ -3,7 +3,7 @@
   "created_at": "2026-12-31T20:34:21.128Z",
   "provider": "Google Gemini API",
   "model": "gemini-3.5-flash-lite",
-  "status": "approved",
+  "status": "publishing",
   "title_ar": "شركة أفرودار للأنشطة المتعددة المحدودة - قسم الهندسة والإنشاءات والمقاولات",
   "body_ar": "تلتزم شركة أفرودار للأنشطة المتعددة المحدودة بتقديم حلول متكاملة في قطاع الهندسة والإنشاءات والمقاولات، مستندةً إلى قدراتنا الفنية والهندسية والإدارية. يشمل نطاق عملنا في هذا القطاع الأعمال المدنية والإنشائية، الطرق والبنية التحتية، الأعمال الكهربائية والميكانيكية، أعمال التأهيل والصيانة، بالإضافة إلى إدارة المشاريع ومشاريع تسليم المفتاح (EPC). نعمل من خلال الجمع بين الخبرات المتخصصة والشراكات الاستراتيجية لضمان تقديم حلول عملية تلبي متطلبات المشاريع والعملاء وفق أعلى معايير الجودة والكفاءة والمسؤولية المهنية.",
   "title_en": "AFRODAR FOR MULTI ACTIVITIES CO. LTD. - Engineering, Construction and Contracting",
@@ -33,5 +33,8 @@
   "review_note": "Automatically approved by the scheduled AFRODAR 48-hour publishing policy. Content is restricted to the approved company profile; illustrative AI media only.",
   "image_model": "@cf/black-forest-labs/flux-1-schnell",
   "image_generated_at": "2026-12-31T20:34:27.827Z",
-  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: A professional and realistic concept image showing modern architectural blueprints alongside civil engineering structures, highlighting structural works and infrastructure development.\nSector: Engineering, Construction and Contracting\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices."
+  "image_prompt_used": "Create a premium photorealistic corporate editorial photograph for a multinational engineering and infrastructure company.\nSubject and scene: A professional and realistic concept image showing modern architectural blueprints alongside civil engineering structures, highlighting structural works and infrastructure development.\nSector: Engineering, Construction and Contracting\nVisual style: authentic professional on-location photography, realistic human proportions, natural daylight, physically accurate construction equipment and materials, crisp details, balanced cinematic composition, premium corporate annual-report photography.\nComposition: vertical 4:5 portrait, main subject clearly visible, enough uncluttered negative space near the upper edge, no typography.\nAuthenticity: illustrative stock-style scene only; do not depict a recognizable real AFRODAR project, client, site, or completed company contract.\nAvoid: illustration, vector art, CGI look, 3D render, diagrams, maps, logos, watermarks, text, letters, numbers, fake signage, distorted hands, malformed machinery, unsafe work practices.",
+  "publish_attempt_id": "1c86e629-cb5c-40e3-92a0-6c0dd0af9e2c",
+  "publish_attempted_at": "2026-12-31T20:34:29.316Z",
+  "publish_page_id": "1481084605092136"
 }
